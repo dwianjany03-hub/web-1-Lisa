@@ -1,7 +1,14 @@
 // ===== DATA STORAGE (localStorage) =====
 const DB = {
+    // Ambil data dari localStorage. Jika data rusak / bukan JSON valid,
+    // kembalikan nilai default agar aplikasi tidak crash.
     get(key, def = []) {
-        return JSON.parse(localStorage.getItem(key)) || def;
+        try {
+            return JSON.parse(localStorage.getItem(key)) || def;
+        } catch (err) {
+            console.warn(`Data "${key}" rusak, memakai nilai default.`, err);
+            return def;
+        }
     },
     set(key, value) {
         try {
