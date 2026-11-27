@@ -1,5 +1,7 @@
 // ===== ANJANI MARKET - AUTO TEST SCRIPT =====
-// Copy-paste ini ke Console (F12) di http://localhost:8000 lalu Enter
+// Cara pakai: jalankan aplikasi (JALANKAN.bat / python -m http.server 8000),
+// buka http://localhost:8000, tekan F12 > tab Console, copy-paste seluruh isi file ini lalu Enter.
+// PERINGATAN: tes ini menambah/menghapus data uji. Lakukan Export Backup dulu jika ada data penting.
 // Akan menjalankan seluruh alur & mencatat PASS/FAIL
 
 (async function runTests() {
@@ -156,6 +158,7 @@
     document.getElementById('salePaid').value = String(prod.sellPrice * 2); // uang cukup
     renderCart();
     await wait(50);
+    const stockBefore = prod.stock; // simpan angka stok, bukan referensi objek
     processSale('tunai');
     await wait(150);
     const lastTx = transactions[0];
@@ -164,7 +167,7 @@
 
     // Cek stok berkurang
     const prodAfter = products.find(x => x.id === prod.id);
-    assert(prodAfter.stock === prod.stock - 1, 'Stok tidak berkurang');
+    assert(prodAfter.stock === stockBefore - 1, 'Stok tidak berkurang');
     log('Stok berkurang setelah jual', true);
   } catch (e) {
     log('Penjualan Tunai', false, e.message);
