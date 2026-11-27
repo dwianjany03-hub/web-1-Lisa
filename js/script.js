@@ -215,17 +215,40 @@ if (localStorage.getItem('anjani_customers') === null) {
 // Seed data jika kosong (contoh produk sembako)
 if (products.length === 0) {
     products = [
-        { id: 1, name: 'Beras Premium 5kg', category: 'Sembako', buyPrice: 60000, sellPrice: 70000, stock: 15, minStock: 5 },
-        { id: 2, name: 'Minyak Goreng 2L', category: 'Sembako', buyPrice: 28000, sellPrice: 33000, stock: 20, minStock: 5 },
-        { id: 3, name: 'Gula Pasir 1kg', category: 'Sembako', buyPrice: 13000, sellPrice: 15000, stock: 25, minStock: 5 },
-        { id: 4, name: 'Indomie Goreng', category: 'Mie Instan', buyPrice: 2800, sellPrice: 3500, stock: 3, minStock: 10 },
-        { id: 5, name: 'Teh Botol Sosro', category: 'Minuman', buyPrice: 3000, sellPrice: 4000, stock: 30, minStock: 10 },
-        { id: 6, name: 'Sabun Mandi Lifebuoy', category: 'Kebutuhan Rumah', buyPrice: 3500, sellPrice: 5000, stock: 18, minStock: 5 },
-        { id: 7, name: 'Chitato Sapi Panggang', category: 'Makanan Ringan', buyPrice: 8000, sellPrice: 10000, stock: 12, minStock: 5 },
-        { id: 8, name: 'Kopi Kapal Api', category: 'Minuman', buyPrice: 1500, sellPrice: 2000, stock: 50, minStock: 10 }
+        { id: 1, name: 'Beras Premium 5kg', category: 'Sembako', buyPrice: 60000, sellPrice: 70000, stock: 15, minStock: 5, image: 'assets/produk/beras-premium-5kg.jpg' },
+        { id: 2, name: 'Minyak Goreng 2L', category: 'Sembako', buyPrice: 28000, sellPrice: 33000, stock: 20, minStock: 5, image: 'assets/produk/minyak-goreng-2l.jpg' },
+        { id: 3, name: 'Gula Pasir 1kg', category: 'Sembako', buyPrice: 13000, sellPrice: 15000, stock: 25, minStock: 5, image: 'assets/produk/gula-pasir-1kg.jpg' },
+        { id: 4, name: 'Indomie Goreng', category: 'Mie Instan', buyPrice: 2800, sellPrice: 3500, stock: 3, minStock: 10, image: 'assets/produk/indomie-goreng.jpg' },
+        { id: 5, name: 'Teh Botol Sosro', category: 'Minuman', buyPrice: 3000, sellPrice: 4000, stock: 30, minStock: 10, image: 'assets/produk/teh-botol-sosro.jpg' },
+        { id: 6, name: 'Sabun Mandi Lifebuoy', category: 'Kebutuhan Rumah', buyPrice: 3500, sellPrice: 5000, stock: 18, minStock: 5, image: 'assets/produk/sabun-mandi-lifebuoy.jpg' },
+        { id: 7, name: 'Chitato Sapi Panggang', category: 'Makanan Ringan', buyPrice: 8000, sellPrice: 10000, stock: 12, minStock: 5, image: 'assets/produk/chitato-sapi-panggang.jpg' },
+        { id: 8, name: 'Kopi Kapal Api', category: 'Minuman', buyPrice: 1500, sellPrice: 2000, stock: 50, minStock: 10, image: 'assets/produk/kopi-kapal-api.jpg' }
     ];
     DB.set('anjani_products', products);
 }
+
+// Lengkapi foto bawaan untuk produk contoh yang belum punya foto
+// (untuk browser yang sudah menyimpan data contoh versi lama tanpa foto).
+const DEFAULT_PRODUCT_IMAGES = {
+    1: 'assets/produk/beras-premium-5kg.jpg',
+    2: 'assets/produk/minyak-goreng-2l.jpg',
+    3: 'assets/produk/gula-pasir-1kg.jpg',
+    4: 'assets/produk/indomie-goreng.jpg',
+    5: 'assets/produk/teh-botol-sosro.jpg',
+    6: 'assets/produk/sabun-mandi-lifebuoy.jpg',
+    7: 'assets/produk/chitato-sapi-panggang.jpg',
+    8: 'assets/produk/kopi-kapal-api.jpg',
+};
+(function fillDefaultImages() {
+    let changed = false;
+    products.forEach(p => {
+        if (!p.image && DEFAULT_PRODUCT_IMAGES[p.id]) {
+            p.image = DEFAULT_PRODUCT_IMAGES[p.id];
+            changed = true;
+        }
+    });
+    if (changed) DB.set('anjani_products', products);
+})();
 
 // ===== SANITASI DATA =====
 // Data bisa rusak: file backup diedit manual, penyimpanan terpotong, atau versi lama.

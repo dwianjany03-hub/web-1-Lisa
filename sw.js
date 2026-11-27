@@ -1,4 +1,4 @@
-﻿const CACHE_NAME = 'anjani-market-v11';
+﻿const CACHE_NAME = 'anjani-market-v12';
 const urlsToCache = [
     './',
     './index.html',
