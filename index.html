@@ -10,8 +10,8 @@
     
     <!-- PWA -->
     <link rel="manifest" href="manifest.json">
-    <link rel="icon" type="image/png" href="icons/icon-192.png">
-    <link rel="apple-touch-icon" href="icons/icon-192.png">
+    <link rel="icon" type="image/png" href="assets/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Anjani Market">
     
@@ -21,76 +21,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,200..800&display=swap" rel="stylesheet">
     
-    <link rel="stylesheet" href="style.css">
-    <script src="xlsx.mini.min.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="lib/xlsx.mini.min.js"></script>
 </head>
 <body>
-
-    <!-- HALAMAN LOGIN -->
-    <section id="loginScreen" class="login-screen">
-        <div class="login-decor login-decor-one"></div>
-        <div class="login-decor login-decor-two"></div>
-        <div class="login-card">
-            <div class="login-brand">
-                <div class="login-logo">🛒</div>
-                <div>
-                    <p class="login-eyebrow">TOKO SEMBAKO & KEBUTUHAN HARIAN</p>
-                    <h1>Anjani Market</h1>
-                    <p>Belanja mudah, kebutuhan selalu ada.</p>
-                </div>
-            </div>
-            <div class="login-welcome">
-                <h2>Selamat datang! 👋</h2>
-                <p>Silakan masuk untuk melanjutkan.</p>
-            </div>
-            <div class="login-role-switch" role="group" aria-label="Pilih jenis akun">
-                <button type="button" class="login-role active" data-role="admin" onclick="selectLoginRole('admin')">
-                    <span>🛡️</span><b>Admin</b><small>Kelola toko</small>
-                </button>
-                <button type="button" class="login-role" data-role="customer" onclick="selectLoginRole('customer')">
-                    <span>🧑</span><b>Pelanggan</b><small>Belanja produk</small>
-                </button>
-            </div>
-            <form id="loginForm" class="login-form" onsubmit="handleLogin(event)">
-                <label for="loginUsername">Username</label>
-                <div class="login-input-wrap"><span>👤</span><input id="loginUsername" autocomplete="username" placeholder="Masukkan username" required></div>
-                <label for="loginPassword">Password</label>
-                <div class="login-input-wrap"><span>🔒</span><input id="loginPassword" type="password" autocomplete="current-password" placeholder="Masukkan password" required><button type="button" class="password-toggle" onclick="toggleLoginPassword()" aria-label="Tampilkan password">👁️</button></div>
-                <p id="loginError" class="login-error" role="alert"></p>
-                <button class="login-submit" type="submit">Masuk Sekarang <span>→</span></button>
-            </form>
-            <div id="customerRegisterArea" class="customer-register-area hidden">
-                <button type="button" class="register-toggle" onclick="toggleCustomerRegister()">Belum punya akun pelanggan? <b>Daftar di sini</b></button>
-                <form id="customerRegisterForm" class="register-form hidden" onsubmit="registerCustomerAccount(event)">
-                    <label for="registerName">Nama lengkap</label><input id="registerName" required placeholder="Nama kamu">
-                    <label for="registerEmail">Alamat Gmail / Email</label><input id="registerEmail" type="email" required placeholder="contoh@gmail.com" autocomplete="email">
-                    <label for="registerAddress">Alamat lengkap</label><textarea id="registerAddress" required rows="2" placeholder="Jalan, RT/RW, desa/kelurahan, kecamatan"></textarea>
-                    <label for="registerUsername">Buat username</label><input id="registerUsername" required minlength="3" autocomplete="username" placeholder="Minimal 3 karakter">
-                    <label for="registerPassword">Buat password</label><input id="registerPassword" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
-                    <button class="login-submit" type="submit">Buat Akun</button>
-                </form>
-            </div>
-            <p class="login-footer">© 2026 Anjani Market · Tumbuh bersama pelanggan</p>
-        </div>
-        <div class="login-side-note"><span>🌿</span> Segar • Hemat • Terpercaya</div>
-    </section>
-
-    <!-- HALAMAN PELANGGAN -->
-    <section id="customerScreen" class="customer-screen hidden">
-        <header class="customer-header">
-            <div class="customer-header-brand"><span>🛒</span><div><b>Anjani Market</b><small>Belanja kebutuhan harian</small></div></div>
-            <div class="customer-header-actions"><span id="customerWelcome">Halo!</span><button class="customer-cart-button" onclick="toggleCustomerCart()">🛒 Keranjang <b id="customerCartCount">0</b></button><button class="customer-logout" onclick="logout()">Keluar ↗</button></div>
-        </header>
-        <main class="customer-main">
-            <section class="customer-hero"><div><span class="customer-kicker">SELAMAT DATANG DI ANJANI MARKET</span><h1>Belanja kebutuhan<br><em>jadi lebih mudah.</em></h1><p>Pilih kebutuhan harianmu dari katalog produk kami.</p></div><div class="customer-hero-icon">🛍️</div></section>
-            <div class="customer-catalog-head"><div><h2>Katalog Produk</h2><p>Produk yang tersedia di toko</p></div><div class="customer-search"><span>⌕</span><input id="customerSearch" placeholder="Cari produk..." oninput="renderCustomerCatalog()"></div></div>
-            <div id="customerProductGrid" class="customer-product-grid"></div>
-            <section id="customerCartPanel" class="customer-cart-panel hidden"><div class="customer-cart-heading"><div><h2>Keranjang Belanja</h2><p>Periksa barang sebelum membuat pesanan.</p></div><button class="customer-cart-close" onclick="toggleCustomerCart(false)">Tutup ✕</button></div><div id="customerCartItems"></div><div class="customer-cart-total"><span>Total belanja</span><b id="customerCartTotal">Rp 0</b></div><button class="customer-checkout-button" onclick="checkoutCustomerOrder()">Buat Pesanan</button><p class="customer-cart-note">Pesanan akan langsung tercatat di halaman admin.</p></section>
-        </main>
-        <footer class="customer-footer">Anjani Market · Terima kasih sudah berbelanja 💚</footer>
-    </section>
-
-    <div id="appShell" class="hidden">
     <!-- Header -->
     <header class="header">
         <div class="header-content">
@@ -101,12 +35,9 @@
                     <p class="tagline">Toko Sembako & Kebutuhan Harian</p>
                 </div>
             </div>
-            <div class="header-actions">
-            <button id="adminLogout" class="admin-logout hidden" type="button" onclick="logout()">↪ Keluar</button>
             <button id="btnInstall" class="btn-install hidden" title="Install Aplikasi">
                 📲 Install
             </button>
-            </div>
         </div>
     </header>
 
@@ -118,7 +49,6 @@
         <button class="nav-tab" data-page="penjualan"><span class="nav-ico">🛒</span><span class="nav-label">Penjualan</span></button>
         <button class="nav-tab" data-page="laporan"><span class="nav-ico">📊</span><span class="nav-label">Laporan</span></button>
         <button class="nav-tab" data-page="pelanggan"><span class="nav-ico">👤</span><span class="nav-label">Pelanggan</span></button>
-        <button class="nav-tab" data-page="pesanan"><span class="nav-ico">🧾</span><span class="nav-label">Pesanan</span></button>
         <button class="nav-tab" data-page="setelan"><span class="nav-ico">⚙️</span><span class="nav-label">Setelan</span></button>
     </nav>
 
@@ -317,13 +247,6 @@
                 <button class="btn btn-primary" onclick="openCustomerModal()">+ Tambah Pelanggan</button>
             </div>
             <div id="customerList" class="customer-list"></div>
-        </section>
-
-        <!-- PESANAN ONLINE -->
-        <section id="page-pesanan" class="page">
-            <div class="page-header"><h2 class="page-title">Pesanan Pelanggan</h2><button class="btn btn-secondary" onclick="renderOrders()">↻ Perbarui</button></div>
-            <p class="settings-desc">Pesanan yang dibuat pelanggan akan muncul di sini. Perbarui status setelah pesanan diproses.</p>
-            <div id="adminOrdersList" class="admin-orders-list"></div>
         </section>
 
         <!-- SETELAN -->
@@ -554,8 +477,6 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast hidden"></div>
 
-    </div>
-
-    <script src="script.js"></script>
+    <script src="js/script.js"></script>
 </body>
 </html>
