@@ -1,13 +1,13 @@
-﻿const CACHE_NAME = 'anjani-market-v12';
+const CACHE_NAME = 'anjani-market-v11';
 const urlsToCache = [
     './',
     './index.html',
-    './css/style.css',
-    './js/script.js',
+    './style.css',
+    './script.js',
     './manifest.json',
-    './lib/xlsx.mini.min.js',
-    './assets/icons/icon-192.png',
-    './assets/icons/icon-512.png'
+    './xlsx.mini.min.js',
+    './icons/icon-192.png',
+    './icons/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
