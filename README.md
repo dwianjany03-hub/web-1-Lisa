@@ -17,7 +17,7 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 | Halaman | Fitur |
 |---|---|
 | 🏠 **Dashboard** | Ringkasan total produk, total stok, jumlah penjualan dan pendapatan hari ini, peringatan stok hampir habis |
-| 📦 **Produk** | Tambah, edit, hapus produk (CRUD), kategori, harga beli dan jual, stok minimum, foto produk (dikompres otomatis, disimpan di IndexedDB), pencarian |
+| 📦 **Produk** | Tambah, edit, hapus produk (CRUD), kategori, harga beli dan jual, stok minimum, foto produk (dikompres otomatis, disimpan di IndexedDB), pencarian. Sudah ada 8 produk contoh lengkap dengan foto |
 | 🔄 **Stok** | Catat stok masuk dan keluar beserta riwayat perubahan stok |
 | 🛒 **Penjualan** | Kasir dengan keranjang, diskon (Rp atau %), hitung kembalian, bayar tunai atau **utang** per pelanggan, validasi stok agar tidak bisa menjual melebihi stok |
 | 📊 **Laporan** | Filter harian, mingguan, bulanan, semua. Omzet, modal, **laba bersih**, margin, produk terlaris, riwayat transaksi, total piutang |
@@ -84,7 +84,8 @@ web-1-Lisa/
 ├── lib/
 │   └── xlsx.mini.min.js  # Library SheetJS untuk ekspor Excel
 ├── assets/
-│   └── icons/          # Ikon aplikasi 192px & 512px
+│   ├── icons/          # Ikon aplikasi 192px & 512px
+│   └── produk/         # Foto bawaan untuk 8 produk contoh
 ├── tests/
 │   └── test-auto.js    # Tes otomatis alur aplikasi (22 skenario)
 └── docs/
@@ -105,10 +106,11 @@ Cara menjalankan:
 
 ## 💾 Catatan Penyimpanan Data
 
-Semua data disimpan **di browser perangkat masing-masing** (localStorage dan IndexedDB), tidak di server. Artinya:
+Semua data (termasuk foto yang di-upload lewat aplikasi) disimpan **di browser perangkat masing-masing** (localStorage dan IndexedDB), tidak di server. Artinya:
 - Data tidak hilang saat aplikasi ditutup, tapi akan hilang jika data browser dihapus.
 - Data di HP dan di laptop tidak tersinkron.
 - Gunakan fitur **Backup** secara rutin untuk menyimpan salinan data.
+- Untuk memindahkan data ke perangkat atau alamat lain (misalnya dari `localhost` ke GitHub Pages), gunakan **Unduh Backup** lalu **Restore** di tempat tujuan.
 
 ## 👩‍💻 Pembuat
 
