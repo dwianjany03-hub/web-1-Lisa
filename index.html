@@ -25,6 +25,26 @@
     <script src="lib/xlsx.mini.min.js"></script>
 </head>
 <body>
+    <!-- Login Admin -->
+    <div id="loginScreen" class="login-screen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <form class="login-card" onsubmit="handleLogin(event)" autocomplete="off">
+            <div class="login-logo">🛒</div>
+            <h2 id="loginTitle">Anjani Market</h2>
+            <p class="login-sub">Masuk sebagai admin untuk mengelola toko</p>
+            <div class="form-group">
+                <label for="loginUser">Username</label>
+                <input type="text" id="loginUser" required autocomplete="username">
+            </div>
+            <div class="form-group">
+                <label for="loginPass">Kata Sandi</label>
+                <input type="password" id="loginPass" required autocomplete="current-password">
+            </div>
+            <p id="loginError" class="login-error" role="alert"></p>
+            <button type="submit" class="btn btn-primary btn-full">🔓 Masuk</button>
+            <p id="loginHint" class="login-hint hidden">Login pertama: <b>admin</b> / <b>admin123</b> (segera ganti di menu Setelan)</p>
+        </form>
+    </div>
+
     <!-- Header -->
     <header class="header">
         <div class="header-content">
@@ -35,9 +55,14 @@
                     <p class="tagline">Toko Sembako & Kebutuhan Harian</p>
                 </div>
             </div>
-            <button id="btnInstall" class="btn-install hidden" title="Install Aplikasi">
-                📲 Install
-            </button>
+            <div class="header-actions">
+                <button id="btnInstall" class="btn-install hidden" title="Install Aplikasi">
+                    📲 Install
+                </button>
+                <button id="btnLogout" class="btn-install hidden" onclick="logout()" title="Keluar dari akun admin">
+                    🔒 Keluar
+                </button>
+            </div>
         </div>
     </header>
 
@@ -138,7 +163,7 @@
 
                     <div class="cart-fields">
                         <div class="form-group">
-                            <label>Pelanggan</label>
+                            <label for="saleCustomer">Pelanggan</label>
                             <div class="field-with-btn">
                                 <select id="saleCustomer">
                                     <option value="">Pelanggan Umum</option>
@@ -148,11 +173,11 @@
                         </div>
                         <div class="form-row">
                             <div class="form-group">
-                                <label>Diskon</label>
+                                <label for="saleDiscount">Diskon</label>
                                 <input type="number" id="saleDiscount" value="0" min="0">
                             </div>
                             <div class="form-group form-group-tight">
-                                <label>Tipe</label>
+                                <label for="saleDiscountType">Tipe</label>
                                 <select id="saleDiscountType">
                                     <option value="rp">Rp</option>
                                     <option value="percent">%</option>
@@ -160,7 +185,7 @@
                             </div>
                         </div>
                         <div class="form-group">
-                            <label>Uang Diterima</label>
+                            <label for="salePaid">Uang Diterima</label>
                             <input type="number" id="salePaid" value="" min="0" placeholder="0">
                         </div>
                     </div>
@@ -254,6 +279,32 @@
             <h2 class="page-title">Pengaturan</h2>
 
             <div class="card">
+                <h3>🔐 Akun Admin</h3>
+                <p class="settings-desc">
+                    Ganti username dan kata sandi admin. Data akun tidak ikut dalam file backup.
+                </p>
+                <form onsubmit="changeAdminPassword(event)" autocomplete="off">
+                    <div class="form-group">
+                        <label for="oldPass">Kata sandi saat ini</label>
+                        <input type="password" id="oldPass" required autocomplete="current-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="newUser">Username baru</label>
+                        <input type="text" id="newUser" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPass">Kata sandi baru (min. 6 karakter)</label>
+                        <input type="password" id="newPass" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <div class="form-group">
+                        <label for="newPass2">Ulangi kata sandi baru</label>
+                        <input type="password" id="newPass2" required minlength="6" autocomplete="new-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Akun</button>
+                </form>
+            </div>
+
+            <div class="card">
                 <h3>💾 Backup Data</h3>
                 <p class="settings-desc">
                     Simpan seluruh data toko (produk, foto, riwayat stok, transaksi, pelanggan, dan utang)
@@ -287,17 +338,17 @@
     </main>
 
     <!-- MODAL PRODUK -->
-    <div id="productModal" class="modal hidden">
+    <div id="productModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="productModalTitle">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="productModalTitle">Tambah Produk</h3>
-                <button class="modal-close" onclick="closeProductModal()">×</button>
+                <button class="modal-close" aria-label="Tutup" onclick="closeProductModal()">×</button>
             </div>
             <form id="productForm" onsubmit="saveProduct(event)">
                 <input type="hidden" id="productId">
                 <div class="form-group">
-                    <label>Foto Produk</label>
-                    <div class="photo-picker">
+                    <span class="form-label" id="photoLabel">Foto Produk</span>
+                    <div class="photo-picker" role="group" aria-labelledby="photoLabel">
                         <div class="photo-preview" id="photoPreview"></div>
                         <div class="photo-picker-side">
                             <input type="file" id="productPhoto" accept="image/*" hidden onchange="handlePhotoPick(event)">
@@ -308,15 +359,15 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Atau tempel link foto</label>
+                    <label for="productImageUrl">Atau tempel link foto</label>
                     <input type="text" id="productImageUrl" placeholder="https://..." oninput="usePhotoUrl()">
                 </div>
                 <div class="form-group">
-                    <label>Nama Barang</label>
+                    <label for="productName">Nama Barang</label>
                     <input type="text" id="productName" required>
                 </div>
                 <div class="form-group">
-                    <label>Kategori</label>
+                    <label for="productCategory">Kategori</label>
                     <select id="productCategory" required>
                         <option value="">Pilih Kategori</option>
                         <option value="Sembako">Sembako</option>
@@ -329,21 +380,21 @@
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Harga Beli (Rp)</label>
+                        <label for="productBuyPrice">Harga Beli (Rp)</label>
                         <input type="number" id="productBuyPrice" required min="0">
                     </div>
                     <div class="form-group">
-                        <label>Harga Jual (Rp)</label>
+                        <label for="productSellPrice">Harga Jual (Rp)</label>
                         <input type="number" id="productSellPrice" required min="0">
                     </div>
                 </div>
                 <div class="form-row">
                     <div class="form-group">
-                        <label>Stok Awal</label>
+                        <label for="productStock">Stok Awal</label>
                         <input type="number" id="productStock" required min="0">
                     </div>
                     <div class="form-group">
-                        <label>Batas Stok Minimum</label>
+                        <label for="productMinStock">Batas Stok Minimum</label>
                         <input type="number" id="productMinStock" value="5" min="0">
                     </div>
                 </div>
@@ -353,24 +404,24 @@
     </div>
 
     <!-- MODAL STOK -->
-    <div id="stockModal" class="modal hidden">
+    <div id="stockModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="stockModalTitle">
         <div class="modal-content">
             <div class="modal-header">
                 <h3 id="stockModalTitle">Stok Masuk</h3>
-                <button class="modal-close" onclick="closeStockModal()">×</button>
+                <button class="modal-close" aria-label="Tutup" onclick="closeStockModal()">×</button>
             </div>
             <form onsubmit="saveStockChange(event)">
                 <input type="hidden" id="stockType">
                 <div class="form-group">
-                    <label>Pilih Produk</label>
+                    <label for="stockProduct">Pilih Produk</label>
                     <select id="stockProduct" required></select>
                 </div>
                 <div class="form-group">
-                    <label>Jumlah</label>
+                    <label for="stockAmount">Jumlah</label>
                     <input type="number" id="stockAmount" required min="1">
                 </div>
                 <div class="form-group">
-                    <label>Keterangan (opsional)</label>
+                    <label for="stockNote">Keterangan (opsional)</label>
                     <input type="text" id="stockNote" placeholder="Contoh: Beli dari supplier">
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">💾 Simpan</button>
@@ -379,19 +430,19 @@
     </div>
 
     <!-- MODAL PELANGGAN -->
-    <div id="customerModal" class="modal hidden">
+    <div id="customerModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerModalTitle">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>Tambah Pelanggan</h3>
-                <button class="modal-close" onclick="closeCustomerModal()">×</button>
+                <h3 id="customerModalTitle">Tambah Pelanggan</h3>
+                <button class="modal-close" aria-label="Tutup" onclick="closeCustomerModal()">×</button>
             </div>
             <form onsubmit="saveCustomer(event)">
                 <div class="form-group">
-                    <label>Nama Pelanggan</label>
+                    <label for="customerName">Nama Pelanggan</label>
                     <input type="text" id="customerName" required>
                 </div>
                 <div class="form-group">
-                    <label>Nomor HP</label>
+                    <label for="customerPhone">Nomor HP</label>
                     <input type="tel" id="customerPhone" required>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">💾 Simpan</button>
@@ -400,25 +451,25 @@
     </div>
 
     <!-- MODAL BAYAR UTANG -->
-    <div id="paymentModal" class="modal hidden">
+    <div id="paymentModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="paymentModalTitle">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>💰 Bayar Utang</h3>
-                <button class="modal-close" onclick="closePaymentModal()">×</button>
+                <h3 id="paymentModalTitle">💰 Bayar Utang</h3>
+                <button class="modal-close" aria-label="Tutup" onclick="closePaymentModal()">×</button>
             </div>
             <form onsubmit="saveCustomerPayment(event)">
                 <input type="hidden" id="paymentCustomerId">
                 <div class="form-group">
-                    <label>Pelanggan</label>
+                    <label for="paymentCustomerName">Pelanggan</label>
                     <input type="text" id="paymentCustomerName" readonly>
                 </div>
                 <div class="debt-info" id="paymentDebtInfo"></div>
                 <div class="form-group">
-                    <label>Jumlah Bayar (Rp)</label>
+                    <label for="paymentAmount">Jumlah Bayar (Rp)</label>
                     <input type="number" id="paymentAmount" required min="1">
                 </div>
                 <div class="form-group">
-                    <label>Keterangan (opsional)</label>
+                    <label for="paymentNote">Keterangan (opsional)</label>
                     <input type="text" id="paymentNote" placeholder="Contoh: bayar tunai">
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">💾 Simpan Pembayaran</button>
@@ -427,11 +478,11 @@
     </div>
 
     <!-- MODAL RIWAYAT PELANGGAN -->
-    <div id="customerHistoryModal" class="modal hidden">
+    <div id="customerHistoryModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="customerHistoryModalTitle">
         <div class="modal-content">
             <div class="modal-header">
-                <h3>📋 Riwayat Pelanggan</h3>
-                <button class="modal-close" onclick="closeCustomerHistory()">×</button>
+                <h3 id="customerHistoryModalTitle">📋 Riwayat Pelanggan</h3>
+                <button class="modal-close" aria-label="Tutup" onclick="closeCustomerHistory()">×</button>
             </div>
             <div class="history-head" id="customerHistoryHead"></div>
             <div id="customerHistoryList" class="history-list"></div>
@@ -477,6 +528,14 @@
     <!-- Toast Notification -->
     <div id="toast" class="toast hidden"></div>
 
-    <script src="js/script.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/inventory.js"></script>
+    <script src="js/sales.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/customers.js"></script>
+    <script src="js/backup.js"></script>
+    <script src="js/app.js"></script>
+    <script src="js/auth.js"></script>
 </body>
 </html>

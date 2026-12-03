@@ -1,9 +1,17 @@
-﻿const CACHE_NAME = 'anjani-market-v12';
+const CACHE_NAME = 'anjani-market-v13';
 const urlsToCache = [
     './',
     './index.html',
     './css/style.css',
-    './js/script.js',
+    './js/storage.js',
+    './js/utils.js',
+    './js/inventory.js',
+    './js/sales.js',
+    './js/reports.js',
+    './js/customers.js',
+    './js/backup.js',
+    './js/app.js',
+    './js/auth.js',
     './manifest.json',
     './lib/xlsx.mini.min.js',
     './assets/icons/icon-192.png',
