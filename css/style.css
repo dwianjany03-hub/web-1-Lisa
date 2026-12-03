@@ -643,7 +643,6 @@ input:focus-visible, select:focus-visible{ outline: none; }
 }
 .sales-product-item:active{ transform: scale(.97); }
 .sales-product-item .product-photo{ margin-bottom: 8px; }
-.sales-product-item .emoji{ font-size: 1.6rem; margin-bottom: 4px; }
 .sales-product-item .name{ font-size: 0.82rem; font-weight: 600; color: var(--ink); line-height: 1.25; min-height: 2.4em; }
 .sales-product-item .price{
   font-size: 0.86rem; font-weight: 700; color: var(--forest-dark); margin-top: 5px;
@@ -692,16 +691,7 @@ input:focus-visible, select:focus-visible{ outline: none; }
   flex-shrink: 0; font-variant-numeric: tabular-nums;
 }
 
-.cart-total{
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 4px;
-  border-top: 1.5px dashed var(--line);
-}
-.cart-total h3{ color: var(--forest-dark); font-size: 1.3rem; }
-.cart-actions{ display: flex; gap: 10px; margin-top: 10px; }
-.cart-actions .btn{ flex: 1; }
+
 
 /* ================= REPORTS ================= */
 .report-tabs{
@@ -1416,3 +1406,25 @@ input:focus-visible, select:focus-visible{ outline: none; }
   .product-list, .customer-list{ gap: 12px; }
   .card{ padding: 16px; border-radius: 18px; }
 }
+
+.form-label{ display:block; font-weight:600; margin-bottom:6px; }
+
+/* ================= LOGIN ADMIN ================= */
+.header-actions{ display:flex; gap:8px; align-items:center; }
+.login-screen{
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: linear-gradient(160deg, var(--forest-dark), var(--forest) 60%, #2d7a3e);
+}
+.login-screen.hidden{ display: none; }
+.login-card{
+  background: var(--card); width: 100%; max-width: 380px;
+  border-radius: 20px; padding: 28px 24px;
+  box-shadow: 0 30px 60px -20px rgba(0,0,0,.6);
+}
+.login-logo{ font-size: 2.4rem; text-align: center; }
+.login-card h2{ text-align: center; margin: 6px 0 2px; color: var(--forest-dark); }
+.login-sub{ text-align: center; color: #5b6b60; font-size: .88rem; margin-bottom: 18px; }
+.login-error{ color: var(--clay-dark); font-size: .85rem; min-height: 1.2em; margin: 0 0 10px; }
+.login-hint{ margin-top: 14px; font-size: .8rem; text-align: center; color: #5b6b60; background: var(--gold-light); padding: 8px 10px; border-radius: 10px; }
+.login-hint.hidden{ display: none; }
