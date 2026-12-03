@@ -145,6 +145,8 @@ function openCustomerModal() {
     document.getElementById('customerModalTitle').textContent = 'Tambah Pelanggan';
     document.getElementById('customerName').value = '';
     document.getElementById('customerPhone').value = '';
+    document.getElementById('customerPass').value = '';
+    document.getElementById('customerPassHint').textContent = 'Jika diisi, pelanggan bisa masuk memakai nomor HP + kata sandi ini untuk melihat utang dan riwayat belanjanya.';
     document.getElementById('customerModal').classList.remove('hidden');
 }
 
@@ -163,17 +165,38 @@ function openCustomerEdit(id) {
     document.getElementById('customerModalTitle').textContent = 'Edit Pelanggan';
     document.getElementById('customerName').value = c.name;
     document.getElementById('customerPhone').value = c.phone;
+    document.getElementById('customerPass').value = '';
+    document.getElementById('customerPassHint').textContent = c.hash
+        ? 'Akun login aktif. Kosongkan jika tidak ingin mengganti kata sandi.'
+        : 'Jika diisi, pelanggan bisa masuk memakai nomor HP + kata sandi ini untuk melihat utang dan riwayat belanjanya.';
     document.getElementById('customerModal').classList.remove('hidden');
 }
 
-function saveCustomer(e) {
+// Nomor HP dibandingkan hanya dari angkanya, 0812... dan +62812... dianggap sama
+function normPhone(v) {
+    let d = String(v || '').replace(/\D/g, '');
+    if (d.indexOf('62') === 0) d = '0' + d.slice(2);
+    return d;
+}
+
+async function saveCustomer(e) {
     e.preventDefault();
     const name = document.getElementById('customerName').value.trim();
     const phone = document.getElementById('customerPhone').value.trim();
+    const pass = document.getElementById('customerPass').value;
     if (!name) { showToast('Nama pelanggan wajib diisi', 'error'); return; }
+    let cred = null; // { salt, hash } bila admin mengisi kata sandi
+    if (pass) {
+        if (pass.length < 4) { showToast('Kata sandi pelanggan minimal 4 karakter', 'error'); return; }
+        if (!normPhone(phone)) { showToast('Nomor HP wajib diisi agar pelanggan bisa login', 'error'); return; }
+        const dupe = customers.find(x => x.hash && x.id !== editingCustomerId && normPhone(x.phone) === normPhone(phone));
+        if (dupe) { showToast('Nomor HP ini sudah dipakai akun pelanggan lain', 'error'); return; }
+        const salt = randomSalt();
+        cred = { salt, hash: await hashPassword(salt, pass) };
+    }
     if (editingCustomerId !== null) {
         const c = customers.find(x => x.id === editingCustomerId);
-        if (c) { c.name = name; c.phone = phone; }
+        if (c) { c.name = name; c.phone = phone; if (cred) { c.salt = cred.salt; c.hash = cred.hash; } }
         DB.set('anjani_customers', customers);
         closeCustomerModal();
         renderCustomers();
@@ -182,7 +205,7 @@ function saveCustomer(e) {
         return;
     }
     const newId = Date.now();
-    customers.push({ id: newId, name, phone });
+    customers.push(Object.assign({ id: newId, name, phone }, cred || {}));
     DB.set('anjani_customers', customers);
     closeCustomerModal();
     renderCustomers();
@@ -192,6 +215,7 @@ function saveCustomer(e) {
     showToast('Pelanggan ditambahkan');
     document.getElementById('customerName').value = '';
     document.getElementById('customerPhone').value = '';
+    document.getElementById('customerPass').value = '';
 }
 
 function deleteCustomer(id) {

@@ -78,7 +78,10 @@ function sanitizeCollections() {
         let id = Math.round(num(src.id, 0));
         if (!id || cid.has(id)) id = Date.now() + i;
         cid.add(id);
-        return { id, name: cleanStr(src.name).trim(), phone: cleanStr(src.phone).trim() };
+        const c = { id, name: cleanStr(src.name).trim(), phone: cleanStr(src.phone).trim() };
+        // Akun login pelanggan (opsional): hanya hash kata sandi, tidak pernah kata sandi polos
+        if (cleanStr(src.hash) && cleanStr(src.salt)) { c.salt = cleanStr(src.salt); c.hash = cleanStr(src.hash); }
+        return c;
     }).filter(c => c.name !== '');
 
     stockHistory = asList(stockHistory).map(asObject).map((src, i) => ({

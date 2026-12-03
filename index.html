@@ -30,9 +30,13 @@
         <form class="login-card" onsubmit="handleLogin(event)" autocomplete="off">
             <div class="login-logo">🛒</div>
             <h2 id="loginTitle">Anjani Market</h2>
-            <p class="login-sub">Masuk sebagai admin untuk mengelola toko</p>
+            <div class="login-tabs" role="tablist" aria-label="Masuk sebagai">
+                <button type="button" id="tabAdmin" class="login-tab active" role="tab" aria-selected="true" onclick="setLoginRole('admin')">👑 Admin</button>
+                <button type="button" id="tabCustomer" class="login-tab" role="tab" aria-selected="false" onclick="setLoginRole('customer')">👤 Pelanggan</button>
+            </div>
+            <p id="loginSub" class="login-sub">Masuk sebagai admin untuk mengelola toko</p>
             <div class="form-group">
-                <label for="loginUser">Username</label>
+                <label for="loginUser" id="loginUserLabel">Username</label>
                 <input type="text" id="loginUser" required autocomplete="username">
             </div>
             <div class="form-group">
@@ -42,7 +46,36 @@
             <p id="loginError" class="login-error" role="alert"></p>
             <button type="submit" class="btn btn-primary btn-full">🔓 Masuk</button>
             <p id="loginHint" class="login-hint hidden">Login pertama: <b>admin</b> / <b>admin123</b> (segera ganti di menu Setelan)</p>
+            <p id="loginHintCustomer" class="login-hint hidden">Masuk dengan <b>nomor HP</b> dan kata sandi yang dibuatkan admin toko.</p>
         </form>
+    </div>
+
+
+    <!-- Portal Pelanggan (hanya lihat) -->
+    <div id="customerPortal" class="customer-portal hidden">
+        <div class="portal-top">
+            <div>
+                <h2 id="portalName">Halo!</h2>
+                <p class="portal-sub">Anjani Market • Akun Pelanggan</p>
+            </div>
+            <button type="button" class="btn-install" onclick="logout()">🔒 Keluar</button>
+        </div>
+        <div class="portal-body">
+            <div class="card">
+                <h3>🧾 Sisa Utang</h3>
+                <div id="portalDebt" class="portal-debt">Rp 0</div>
+                <p id="portalSummary" class="settings-desc"></p>
+            </div>
+            <div class="card">
+                <h3>📜 Riwayat Belanja &amp; Pembayaran</h3>
+                <div id="portalHistory"></div>
+            </div>
+            <div class="card">
+                <h3>🛍️ Katalog Produk</h3>
+                <input type="search" id="portalSearch" placeholder="🔍 Cari produk..." oninput="renderPortalCatalog()" aria-label="Cari produk">
+                <div id="portalCatalog" class="portal-catalog"></div>
+            </div>
+        </div>
     </div>
 
     <!-- Header -->
@@ -444,6 +477,11 @@
                 <div class="form-group">
                     <label for="customerPhone">Nomor HP</label>
                     <input type="tel" id="customerPhone" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPass">Kata sandi akun pelanggan <small>(opsional, min. 4 karakter)</small></label>
+                    <input type="password" id="customerPass" minlength="4" autocomplete="new-password">
+                    <small id="customerPassHint" class="settings-desc">Jika diisi, pelanggan bisa masuk memakai nomor HP + kata sandi ini untuk melihat utang dan riwayat belanjanya.</small>
                 </div>
                 <button type="submit" class="btn btn-primary btn-full">💾 Simpan</button>
             </form>
