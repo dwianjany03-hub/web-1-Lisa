@@ -1480,3 +1480,11 @@ body.role-customer > :not(#customerPortal):not(#loginScreen):not(#toast):not(scr
   .nav-tab.active{ padding-left: 0; padding-right: 0; }
   .nav-badge{ position: absolute; top: 2px; right: 4px; margin: 0; min-width: 15px; height: 15px; line-height: 15px; font-size: .58rem; }
 }
+
+/* ===== Pembayaran pesanan ===== */
+.pay-box{ background: var(--gold-light); border-radius: 12px; padding: 10px 12px; margin: 6px 0 12px; display:grid; gap:8px; }
+.pay-how{ font-weight:600; font-size:.88rem; }
+.pay-box input[type=text], .pay-box input[type=file]{ width:100%; font:inherit; padding:8px 10px; border:1px solid var(--forest-light); border-radius:10px; background:#fff; }
+.proof-img{ max-height:120px; max-width:100%; border-radius:10px; border:1px solid var(--forest-light); cursor:zoom-in; margin:6px 0; display:block; }
+.proof-img.zoom{ max-height:none; cursor:zoom-out; }
+.order-mine{ margin-bottom:10px; }

@@ -70,10 +70,16 @@
                 <h3>🛒 Pesanan Anda</h3>
                 <div id="portalOrderItems"></div>
                 <div class="order-total">Total: <span id="portalOrderTotal">Rp 0</span></div>
+                <label for="portalPayMethod" class="form-label">Metode pembayaran</label>
+                <select id="portalPayMethod" style="width:100%;padding:10px 12px;border:1px solid var(--forest-light);border-radius:10px;font:inherit;margin-bottom:10px">
+                    <option value="cod">Bayar di tempat (COD)</option>
+                    <option value="transfer">Transfer bank</option>
+                    <option value="qris">QRIS</option>
+                </select>
                 <label for="portalNote" class="form-label">Catatan (opsional)</label>
                 <input type="text" id="portalNote" maxlength="200" placeholder="Contoh: diantar sore ya" style="width:100%;padding:10px 12px;border:1px solid var(--forest-light);border-radius:10px;font:inherit;margin-bottom:10px">
                 <button type="button" id="portalOrderSubmit" class="btn btn-primary btn-full" onclick="submitOrder()" disabled>📤 Kirim Pesanan</button>
-                <p class="settings-desc">Pesanan akan dikonfirmasi admin toko. Pembayaran dilakukan saat pesanan diterima.</p>
+                <p class="settings-desc">Pesanan dikonfirmasi admin toko dulu. Setelah diterima, lakukan pembayaran sesuai metode yang dipilih, lalu kirim buktinya di bagian Pesanan Saya.</p>
             </div>
             <div class="card">
                 <h3>📦 Pesanan Saya</h3>
@@ -355,6 +361,32 @@
                         <input type="password" id="newPass2" required minlength="6" autocomplete="new-password">
                     </div>
                     <button type="submit" class="btn btn-primary">Simpan Akun</button>
+                </form>
+            </div>
+
+            <div class="card">
+                <h3>💳 Info Pembayaran Toko</h3>
+                <p class="settings-desc">
+                    Ditampilkan kepada pelanggan saat memilih transfer bank atau QRIS.
+                </p>
+                <form onsubmit="savePayInfo(event)" autocomplete="off">
+                    <div class="form-group">
+                        <label for="payBank">Nama bank</label>
+                        <input type="text" id="payBank" maxlength="60" placeholder="Contoh: BRI / BCA / DANA">
+                    </div>
+                    <div class="form-group">
+                        <label for="payNoRek">Nomor rekening / e-wallet</label>
+                        <input type="text" id="payNoRek" maxlength="60" inputmode="numeric">
+                    </div>
+                    <div class="form-group">
+                        <label for="payAtasNama">Atas nama</label>
+                        <input type="text" id="payAtasNama" maxlength="60">
+                    </div>
+                    <div class="form-group">
+                        <label for="payQris">Keterangan QRIS</label>
+                        <input type="text" id="payQris" maxlength="120" placeholder="Contoh: scan QRIS di kasir / kirim lewat WhatsApp admin">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Info Pembayaran</button>
                 </form>
             </div>
 

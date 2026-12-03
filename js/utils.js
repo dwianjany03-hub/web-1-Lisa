@@ -117,7 +117,13 @@ function sanitizeCollections() {
                 qty: Math.max(0, Math.round(num(it.qty)))
             })).filter(it => it.qty > 0 && it.productId > 0),
             note: cleanStr(src.note).slice(0, 200),
-            status: ['baru', 'diterima', 'ditolak'].indexOf(src.status) >= 0 ? src.status : 'baru',
+            status: ['baru', 'diterima', 'ditolak', 'dibatalkan'].indexOf(src.status) >= 0 ? src.status : 'baru',
+            payMethod: ['cod', 'transfer', 'qris'].indexOf(src.payMethod) >= 0 ? src.payMethod : 'cod',
+            payStatus: ['belum', 'menunggu', 'lunas', 'utang'].indexOf(src.payStatus) >= 0 ? src.payStatus : 'belum',
+            payNote: cleanStr(src.payNote).slice(0, 200),
+            proof: (typeof src.proof === 'string' && src.proof.indexOf('data:image/') === 0 && src.proof.length <= 600000) ? src.proof : '',
+            transactionId: Math.round(num(src.transactionId, 0)),
+            paidAt: src.paidAt ? cleanDate(src.paidAt) : '',
             date: cleanDate(src.date)
         };
     }).filter(o => o.customerId > 0 && o.items.length > 0);

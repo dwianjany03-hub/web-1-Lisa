@@ -261,6 +261,7 @@ async function applyRestore(raw) {
 }
 
 function renderSettings() {
+    if (typeof loadPayInfoForm === 'function') loadPayInfoForm();
     const box = document.getElementById('storageInfo');
     if (!box) return;
     let bytes = 0;
