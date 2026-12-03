@@ -1456,3 +1456,27 @@ input:focus-visible, select:focus-visible{ outline: none; }
 #portalSearch{ width:100%; padding:10px 12px; border:1px solid var(--forest-light); border-radius:10px; font:inherit; }
 /* Saat pelanggan login, seluruh tampilan admin disembunyikan */
 body.role-customer > :not(#customerPortal):not(#loginScreen):not(#toast):not(script){ display:none !important; }
+
+/* ===== Pesanan ===== */
+.nav-tab{ position: relative; }
+.nav-badge{ background: var(--clay); color:#fff; font-size:.68rem; font-weight:800; min-width:18px; height:18px; line-height:18px; padding:0 5px; border-radius:999px; text-align:center; margin-left:4px; }
+.nav-badge.hidden{ display:none; }
+.order-card{ margin-bottom:12px; }
+.order-head{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.order-items{ list-style:none; margin:10px 0; padding:0; }
+.order-items li{ display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px dashed var(--forest-light); font-size:.9rem; }
+.order-total{ font-weight:800; margin:8px 0 10px; }
+.qty-ctl{ display:flex; align-items:center; justify-content:center; gap:10px; margin-top:8px; }
+.qty-ctl button{ width:30px; height:30px; border-radius:50%; border:none; background: var(--forest); color:#fff; font-size:1.1rem; font-weight:700; cursor:pointer; }
+.qty-ctl span{ min-width:20px; text-align:center; font-weight:700; }
+#portalOrderSubmit:disabled{ opacity:.5; cursor:not-allowed; }
+
+/* ===== Perbaikan tampilan HP dengan 8 tab ===== */
+.btn-install{ white-space: nowrap; }
+@media (max-width: 520px){
+  .btn-install{ padding: 7px 12px; font-size: .78rem; }
+  .nav-tab{ padding-left: 2px; padding-right: 2px; min-width: 0; }
+  .nav-label{ font-size: .5rem !important; letter-spacing: -.3px; }
+  .nav-tab.active{ padding-left: 0; padding-right: 0; }
+  .nav-badge{ position: absolute; top: 2px; right: 4px; margin: 0; min-width: 15px; height: 15px; line-height: 15px; font-size: .58rem; }
+}

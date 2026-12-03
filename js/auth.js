@@ -179,7 +179,10 @@ function showCustomerPortal(id) {
                 <div class="history-amount ${i.kind === 'pay' ? 'amount-in' : ''}">${i.kind === 'pay' ? '-' : ''}${formatRupiah(i.amount)}</div>
             </div>`).join('');
     document.getElementById('portalSearch').value = '';
+    portalCart = {};
     renderPortalCatalog();
+    renderPortalOrder();
+    renderPortalMyOrders();
 }
 
 function renderPortalCatalog() {
@@ -194,6 +197,11 @@ function renderPortalCatalog() {
                 <b>${esc(p.name)}</b>
                 <div>${formatRupiah(p.sellPrice)}</div>
                 <div class="${p.stock > 0 ? 'ok' : 'out'}">${p.stock > 0 ? 'Tersedia' : 'Stok habis'}</div>
+                ${p.stock > 0 ? `<div class="qty-ctl">
+                    <button type="button" aria-label="Kurangi ${esc(p.name)}" onclick="portalQty(${Number(p.id) || 0}, -1)">−</button>
+                    <span>${portalCart[p.id] || 0}</span>
+                    <button type="button" aria-label="Tambah ${esc(p.name)}" onclick="portalQty(${Number(p.id) || 0}, 1)">+</button>
+                </div>` : ''}
             </div>`;
         }).join('');
 }

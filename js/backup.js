@@ -8,7 +8,8 @@ const DATA_KEYS = [
     'anjani_stock_history',
     'anjani_transactions',
     'anjani_customers',
-    'anjani_customer_payments'
+    'anjani_customer_payments',
+    'anjani_orders'
 ];
 let pendingRestore = null;
 
@@ -41,7 +42,8 @@ function validateBackup(raw) {
         stock: count('anjani_stock_history'),
         transactions: count('anjani_transactions'),
         customers: count('anjani_customers'),
-        payments: count('anjani_customer_payments')
+        payments: count('anjani_customer_payments'),
+        orders: count('anjani_orders')
     };
 }
 
@@ -239,6 +241,7 @@ async function applyRestore(raw) {
     transactions = asList(data.anjani_transactions);
     customers = asList(data.anjani_customers);
     customerPayments = asList(data.anjani_customer_payments);
+    orders = asList(data.anjani_orders);
     sanitizeCollections();
     for (let i = 0; i < DATA_KEYS.length; i++) {
         if (DB.set(DATA_KEYS[i], collectionByKey(DATA_KEYS[i])) === false) {
@@ -271,6 +274,7 @@ function renderSettings() {
         ['Transaksi', transactions.length],
         ['Pelanggan', customers.length],
         ['Utang tercatat', customerPayments.length],
+        ['Pesanan', orders.length],
         ['Perkiraan data', (bytes / 1024).toFixed(1) + ' KB'],
         ['Versi backup', 'v' + BACKUP_VERSION]
     ];

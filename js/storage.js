@@ -178,6 +178,7 @@ let stockHistory = DB.get('anjani_stock_history');
 let transactions = DB.get('anjani_transactions');
 let customers = DB.get('anjani_customers');
 let customerPayments = DB.get('anjani_customer_payments');
+let orders = DB.get('anjani_orders');
 let cart = [];
 let currentReportPeriod = 'harian';
 let pendingImage = '';

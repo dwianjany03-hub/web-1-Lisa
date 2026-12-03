@@ -66,6 +66,19 @@
                 <div id="portalDebt" class="portal-debt">Rp 0</div>
                 <p id="portalSummary" class="settings-desc"></p>
             </div>
+            <div class="card" id="portalOrderBox">
+                <h3>🛒 Pesanan Anda</h3>
+                <div id="portalOrderItems"></div>
+                <div class="order-total">Total: <span id="portalOrderTotal">Rp 0</span></div>
+                <label for="portalNote" class="form-label">Catatan (opsional)</label>
+                <input type="text" id="portalNote" maxlength="200" placeholder="Contoh: diantar sore ya" style="width:100%;padding:10px 12px;border:1px solid var(--forest-light);border-radius:10px;font:inherit;margin-bottom:10px">
+                <button type="button" id="portalOrderSubmit" class="btn btn-primary btn-full" onclick="submitOrder()" disabled>📤 Kirim Pesanan</button>
+                <p class="settings-desc">Pesanan akan dikonfirmasi admin toko. Pembayaran dilakukan saat pesanan diterima.</p>
+            </div>
+            <div class="card">
+                <h3>📦 Pesanan Saya</h3>
+                <div id="portalMyOrders"></div>
+            </div>
             <div class="card">
                 <h3>📜 Riwayat Belanja &amp; Pembayaran</h3>
                 <div id="portalHistory"></div>
@@ -105,6 +118,7 @@
         <button class="nav-tab" data-page="produk"><span class="nav-ico">📦</span><span class="nav-label">Produk</span></button>
         <button class="nav-tab" data-page="stok"><span class="nav-ico">🔄</span><span class="nav-label">Stok</span></button>
         <button class="nav-tab" data-page="penjualan"><span class="nav-ico">🛒</span><span class="nav-label">Penjualan</span></button>
+        <button class="nav-tab" data-page="pesanan"><span class="nav-ico">📥</span><span class="nav-label">Pesanan</span><span id="orderBadge" class="nav-badge hidden">0</span></button>
         <button class="nav-tab" data-page="laporan"><span class="nav-ico">📊</span><span class="nav-label">Laporan</span></button>
         <button class="nav-tab" data-page="pelanggan"><span class="nav-ico">👤</span><span class="nav-label">Pelanggan</span></button>
         <button class="nav-tab" data-page="setelan"><span class="nav-ico">⚙️</span><span class="nav-label">Setelan</span></button>
@@ -299,6 +313,13 @@
         </section>
 
         <!-- PELANGGAN -->
+        <section id="page-pesanan" class="page">
+            <div class="page-header">
+                <h2 class="page-title">Pesanan Pelanggan</h2>
+            </div>
+            <div id="orderList"></div>
+        </section>
+
         <section id="page-pelanggan" class="page">
             <div class="page-header">
                 <h2 class="page-title">Data Pelanggan</h2>
@@ -572,6 +593,7 @@
     <script src="js/sales.js"></script>
     <script src="js/reports.js"></script>
     <script src="js/customers.js"></script>
+    <script src="js/orders.js"></script>
     <script src="js/backup.js"></script>
     <script src="js/app.js"></script>
     <script src="js/auth.js"></script>

@@ -101,6 +101,26 @@ function sanitizeCollections() {
         note: cleanStr(src.note),
         date: cleanDate(src.date)
     })).filter(p => p.amount > 0 && p.customerId > 0);
+
+    const oid = new Set();
+    orders = asList(orders).map(asObject).map((src, i) => {
+        let id = Math.round(num(src.id, 0));
+        if (!id || oid.has(id)) id = Date.now() + i;
+        oid.add(id);
+        return {
+            id,
+            customerId: Math.round(num(src.customerId, 0)),
+            items: asList(src.items).map(asObject).map(it => ({
+                productId: Math.round(num(it.productId, 0)),
+                name: cleanStr(it.name),
+                price: Math.max(0, num(it.price)),
+                qty: Math.max(0, Math.round(num(it.qty)))
+            })).filter(it => it.qty > 0 && it.productId > 0),
+            note: cleanStr(src.note).slice(0, 200),
+            status: ['baru', 'diterima', 'ditolak'].indexOf(src.status) >= 0 ? src.status : 'baru',
+            date: cleanDate(src.date)
+        };
+    }).filter(o => o.customerId > 0 && o.items.length > 0);
 }
 
 function collectionByKey(key) {
@@ -109,6 +129,7 @@ function collectionByKey(key) {
     if (key === 'anjani_transactions') return transactions;
     if (key === 'anjani_customers') return customers;
     if (key === 'anjani_customer_payments') return customerPayments;
+    if (key === 'anjani_orders') return orders;
     return [];
 }
 
@@ -128,6 +149,7 @@ function renderCurrentPage(page) {
     else if (page === 'produk') renderProducts();
     else if (page === 'stok') renderStockHistory();
     else if (page === 'penjualan') renderSalesProducts();
+    else if (page === 'pesanan') renderOrders();
     else if (page === 'laporan') renderReport();
     else if (page === 'pelanggan') renderCustomers();
     else if (page === 'setelan') renderSettings();

@@ -224,6 +224,8 @@ function deleteCustomer(id) {
     if (hasDebt && !confirm('Pelanggan ini masih punya utang, tetap hapus? Riwayat utangnya ikut hilang.')) return;
     customers = customers.filter(c => c.id !== id);
     customerPayments = customerPayments.filter(p => p.customerId !== id);
+    orders = orders.filter(o => o.customerId !== id);
+    DB.set('anjani_orders', orders);
     DB.set('anjani_customers', customers);
     DB.set('anjani_customer_payments', customerPayments);
     renderCustomers();
