@@ -8,7 +8,10 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 > Dibuat untuk tugas UTS mata kuliah Pemrograman Web.
 > **Lisa Dwi Anjany – NIM 60225104**
 
-![Halaman Penjualan](docs/screenshots/penjualan.jpg)
+![Halaman Penjualan](docs/screenshots/penjualan.png)
+
+> **Login admin bawaan:** username `admin`, kata sandi `admin123`. Segera ganti lewat menu **Setelan → Akun Admin**.
+> Aplikasi ini web statis tanpa server, jadi login berfungsi sebagai pengaman ringan di sisi browser, bukan keamanan tingkat server.
 
 ---
 
@@ -20,9 +23,10 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 | 📦 **Produk** | Tambah, edit, hapus produk (CRUD), kategori, harga beli dan jual, stok minimum, foto produk (dikompres otomatis, disimpan di IndexedDB), pencarian. Sudah ada 8 produk contoh lengkap dengan foto |
 | 🔄 **Stok** | Catat stok masuk dan keluar beserta riwayat perubahan stok |
 | 🛒 **Penjualan** | Kasir dengan keranjang, diskon (Rp atau %), hitung kembalian, bayar tunai atau **utang** per pelanggan, validasi stok agar tidak bisa menjual melebihi stok |
-| 📊 **Laporan** | Filter harian, mingguan, bulanan, semua. Omzet, modal, **laba bersih**, margin, produk terlaris, riwayat transaksi, total piutang |
-| 👤 **Pelanggan** | Data pelanggan, sisa utang, riwayat transaksi, pembayaran (cicilan) utang |
+| 📊 **Laporan** | Filter harian, mingguan, bulanan, semua. Omzet, modal, **laba bersih**, margin, produk terlaris, riwayat transaksi (bisa **dibatalkan** → stok kembali, dan **cetak struk**), total piutang |
+| 👤 **Pelanggan** | Tambah, **edit**, hapus pelanggan, sisa utang, riwayat transaksi, pembayaran (cicilan) utang |
 | ⚙️ **Setelan** | Backup dan restore data (.json), ekspor transaksi ke CSV dan Excel (.xlsx), ringkasan penyimpanan |
+| 🔐 **Login Admin** | Halaman login (username + kata sandi ter-*hash*), tombol Keluar, ganti kata sandi di Setelan, penguncian 30 detik setelah 5 kali salah |
 | 📲 **PWA** | Bisa di-*install* ke HP atau desktop, tetap bisa dipakai saat offline (Service Worker), notifikasi saat ada versi baru |
 | 💬 **Tanya Admin** | Tombol WhatsApp mengambang untuk menghubungi admin toko |
 
@@ -30,17 +34,19 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 
 | Dashboard | Produk |
 |---|---|
-| ![Dashboard](docs/screenshots/dashboard.jpg) | ![Produk](docs/screenshots/produk.jpg) |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Produk](docs/screenshots/produk.png) |
 | **Stok** | **Laporan** |
-| ![Stok](docs/screenshots/stok.jpg) | ![Laporan](docs/screenshots/laporan.jpg) |
+| ![Stok](docs/screenshots/stok.png) | ![Laporan](docs/screenshots/laporan.png) |
 | **Pelanggan** | **Setelan** |
-| ![Pelanggan](docs/screenshots/pelanggan.jpg) | ![Setelan](docs/screenshots/setelan.jpg) |
+| ![Pelanggan](docs/screenshots/pelanggan.png) | ![Setelan](docs/screenshots/setelan.png) |
+| **Login Admin** | |
+| ![Login](docs/screenshots/login.png) | |
 
 **Tampilan HP (responsif):**
 
 <p>
-  <img src="docs/screenshots/mobile-dashboard.jpg" width="260" alt="Dashboard di HP">
-  <img src="docs/screenshots/mobile-penjualan.jpg" width="260" alt="Penjualan di HP">
+  <img src="docs/screenshots/mobile-dashboard.png" width="260" alt="Dashboard di HP">
+  <img src="docs/screenshots/mobile-penjualan.png" width="260" alt="Penjualan di HP">
 </p>
 
 ## 🧰 Teknologi
@@ -79,22 +85,32 @@ web-1-Lisa/
 ├── JALANKAN.bat        # Menjalankan server lokal di Windows
 ├── css/
 │   └── style.css       # Seluruh tampilan + media query responsif
-├── js/
-│   └── script.js       # Logika aplikasi: data, produk, stok, kasir, laporan, pelanggan, backup
+├── js/                 # Logika aplikasi, dipecah per bagian (dimuat berurutan oleh index.html)
+│   ├── storage.js      # localStorage, IndexedDB (foto), dan state data
+│   ├── utils.js        # Sanitasi data, navigasi, fungsi bantu, toast
+│   ├── inventory.js    # Dashboard, produk, dan stok
+│   ├── sales.js        # Kasir / penjualan
+│   ├── reports.js      # Laporan laba, batalkan transaksi, cetak struk
+│   ├── customers.js    # Pelanggan, utang, tombol WhatsApp admin
+│   ├── backup.js       # Backup/restore, ekspor CSV & Excel, setelan
+│   ├── app.js          # PWA install, service worker, inisialisasi
+│   └── auth.js         # Login admin
 ├── lib/
 │   └── xlsx.mini.min.js  # Library SheetJS untuk ekspor Excel
 ├── assets/
 │   ├── icons/          # Ikon aplikasi 192px & 512px
 │   └── produk/         # Foto bawaan untuk 8 produk contoh
 ├── tests/
-│   └── test-auto.js    # Tes otomatis alur aplikasi (22 skenario)
+│   ├── test-auto.js    # Tes otomatis (25 skenario, tempel di Console)
+│   └── run-headless.js # Menjalankan test-auto.js di Chrome headless (Playwright)
+├── LICENSE             # Lisensi MIT
 └── docs/
     └── screenshots/    # Gambar untuk README
 ```
 
 ## 🧪 Pengujian
 
-`tests/test-auto.js` menguji 22 skenario: CRUD produk, stok masuk dan keluar, CRUD pelanggan, keranjang, diskon, transaksi tunai, pengurangan stok, laporan, ekspor backup/CSV/Excel, dan Service Worker.
+`tests/test-auto.js` menguji 25 skenario: tambah/edit/validasi produk, stok masuk dan keluar (termasuk penolakan stok berlebih), tambah/edit pelanggan, penjualan tunai dengan diskon dan kembalian, penolakan uang kurang, penjualan **utang**, **cicilan** utang, laporan laba, **pembatalan transaksi** (stok kembali), **backup & restore**, ketahanan data rusak, dan **login admin** (salah/benar/logout/penguncian/ganti sandi).
 
 Cara menjalankan:
 1. Jalankan aplikasi di `http://localhost:8000`.
@@ -102,7 +118,9 @@ Cara menjalankan:
 3. Copy-paste seluruh isi `tests/test-auto.js`, lalu tekan Enter.
 4. Hasilnya tampil sebagai ✅ / ❌ beserta ringkasan total.
 
-> ⚠️ Tes menambah dan menghapus data uji. Lakukan **Unduh Backup** di halaman Setelan dulu jika ada data penting.
+Alternatif otomatis di Chrome headless (butuh Node.js + Playwright): `node tests/run-headless.js`.
+
+> Tes menyimpan data asli di localStorage dan **mengembalikannya** setelah selesai. Tetap disarankan **Unduh Backup** dulu jika ada data penting.
 
 ## 💾 Catatan Penyimpanan Data
 
@@ -111,6 +129,15 @@ Semua data (termasuk foto yang di-upload lewat aplikasi) disimpan **di browser p
 - Data di HP dan di laptop tidak tersinkron.
 - Gunakan fitur **Backup** secara rutin untuk menyimpan salinan data.
 - Untuk memindahkan data ke perangkat atau alamat lain (misalnya dari `localhost` ke GitHub Pages), gunakan **Unduh Backup** lalu **Restore** di tempat tujuan.
+
+## 📝 Riwayat Perubahan
+
+- **v13** – Login admin; edit pelanggan; batalkan transaksi (stok dikembalikan); cetak struk; tombol "tampilkan lebih banyak" di riwayat; Esc menutup modal; aksesibilitas (label terhubung ke input, `role="dialog"`, `aria-label`); `script.js` dipecah jadi modul per bagian; tes ditulis ulang (tidak menggantung di `confirm()`, mencakup utang, cicilan, restore, login); LICENSE MIT.
+- **v12** – Versi UTS awal: CRUD produk, stok, kasir, laporan laba, utang pelanggan, backup/restore, PWA.
+
+## 📄 Lisensi
+
+[MIT](LICENSE)
 
 ## 👩‍💻 Pembuat
 
