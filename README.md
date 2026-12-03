@@ -11,7 +11,8 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 ![Halaman Penjualan](docs/screenshots/penjualan.png)
 
 > **Login admin bawaan:** username `admin`, kata sandi `admin123`. Segera ganti lewat menu **Setelan → Akun Admin**.
-> Aplikasi ini web statis tanpa server, jadi login berfungsi sebagai pengaman ringan di sisi browser, bukan keamanan tingkat server.
+> **Login pelanggan:** buat dulu di halaman **Pelanggan** (isi kolom *Kata sandi akun pelanggan*), lalu pelanggan masuk lewat tab **Pelanggan** memakai nomor HP + kata sandi tersebut.
+> Aplikasi ini web statis tanpa server dan data tersimpan di browser perangkat masing-masing, jadi login berfungsi sebagai pengaman ringan di sisi browser (cocok untuk demo di satu perangkat), bukan keamanan tingkat server. Agar pelanggan bisa melihat utangnya dari HP sendiri, data perlu dipindah ke server/database online.
 
 ---
 
@@ -27,6 +28,7 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 | 👤 **Pelanggan** | Tambah, **edit**, hapus pelanggan, sisa utang, riwayat transaksi, pembayaran (cicilan) utang |
 | ⚙️ **Setelan** | Backup dan restore data (.json), ekspor transaksi ke CSV dan Excel (.xlsx), ringkasan penyimpanan |
 | 🔐 **Login Admin** | Halaman login (username + kata sandi ter-*hash*), tombol Keluar, ganti kata sandi di Setelan, penguncian 30 detik setelah 5 kali salah |
+| 👤 **Login Pelanggan** | Admin membuatkan akun saat menambah/mengedit pelanggan (nomor HP + kata sandi). Pelanggan hanya bisa **melihat** sisa utang, riwayat belanja dan pembayaran miliknya, serta katalog produk. Tidak ada akses ke kasir, stok, atau laporan |
 | 📲 **PWA** | Bisa di-*install* ke HP atau desktop, tetap bisa dipakai saat offline (Service Worker), notifikasi saat ada versi baru |
 | 💬 **Tanya Admin** | Tombol WhatsApp mengambang untuk menghubungi admin toko |
 
@@ -39,8 +41,10 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 | ![Stok](docs/screenshots/stok.png) | ![Laporan](docs/screenshots/laporan.png) |
 | **Pelanggan** | **Setelan** |
 | ![Pelanggan](docs/screenshots/pelanggan.png) | ![Setelan](docs/screenshots/setelan.png) |
-| **Login Admin** | |
-| ![Login](docs/screenshots/login.png) | |
+| **Login Admin** | **Login Pelanggan** |
+| ![Login](docs/screenshots/login.png) | ![Login Pelanggan](docs/screenshots/login-pelanggan.png) |
+| **Portal Pelanggan** | |
+| ![Portal](docs/screenshots/portal-pelanggan.png) | |
 
 **Tampilan HP (responsif):**
 
@@ -94,14 +98,14 @@ web-1-Lisa/
 │   ├── customers.js    # Pelanggan, utang, tombol WhatsApp admin
 │   ├── backup.js       # Backup/restore, ekspor CSV & Excel, setelan
 │   ├── app.js          # PWA install, service worker, inisialisasi
-│   └── auth.js         # Login admin
+│   └── auth.js         # Login admin & pelanggan, portal pelanggan
 ├── lib/
 │   └── xlsx.mini.min.js  # Library SheetJS untuk ekspor Excel
 ├── assets/
 │   ├── icons/          # Ikon aplikasi 192px & 512px
 │   └── produk/         # Foto bawaan untuk 8 produk contoh
 ├── tests/
-│   ├── test-auto.js    # Tes otomatis (25 skenario, tempel di Console)
+│   ├── test-auto.js    # Tes otomatis (31 skenario, tempel di Console)
 │   └── run-headless.js # Menjalankan test-auto.js di Chrome headless (Playwright)
 ├── LICENSE             # Lisensi MIT
 └── docs/
@@ -110,7 +114,7 @@ web-1-Lisa/
 
 ## 🧪 Pengujian
 
-`tests/test-auto.js` menguji 25 skenario: tambah/edit/validasi produk, stok masuk dan keluar (termasuk penolakan stok berlebih), tambah/edit pelanggan, penjualan tunai dengan diskon dan kembalian, penolakan uang kurang, penjualan **utang**, **cicilan** utang, laporan laba, **pembatalan transaksi** (stok kembali), **backup & restore**, ketahanan data rusak, dan **login admin** (salah/benar/logout/penguncian/ganti sandi).
+`tests/test-auto.js` menguji 31 skenario: tambah/edit/validasi produk, stok masuk dan keluar (termasuk penolakan stok berlebih), tambah/edit pelanggan, penjualan tunai dengan diskon dan kembalian, penolakan uang kurang, penjualan **utang**, **cicilan** utang, laporan laba, **pembatalan transaksi** (stok kembali), **backup & restore**, ketahanan data rusak, **login admin** (salah/benar/logout/penguncian/ganti sandi), dan **login pelanggan** (buat akun, nomor HP ganda, login, portal, logout).
 
 Cara menjalankan:
 1. Jalankan aplikasi di `http://localhost:8000`.
@@ -132,6 +136,7 @@ Semua data (termasuk foto yang di-upload lewat aplikasi) disimpan **di browser p
 
 ## 📝 Riwayat Perubahan
 
+- **v14** – Login pelanggan (portal lihat-saja: utang, riwayat, katalog); akun dibuat admin di data pelanggan.
 - **v13** – Login admin; edit pelanggan; batalkan transaksi (stok dikembalikan); cetak struk; tombol "tampilkan lebih banyak" di riwayat; Esc menutup modal; aksesibilitas (label terhubung ke input, `role="dialog"`, `aria-label`); `script.js` dipecah jadi modul per bagian; tes ditulis ulang (tidak menggantung di `confirm()`, mencakup utang, cicilan, restore, login); LICENSE MIT.
 - **v12** – Versi UTS awal: CRUD produk, stok, kasir, laporan laba, utang pelanggan, backup/restore, PWA.
 

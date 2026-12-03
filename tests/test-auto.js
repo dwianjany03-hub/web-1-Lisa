@@ -217,13 +217,74 @@
     assert(!products.find(p => p.id === prod.id), 'produk masih ada');
   });
 
-  // ---------- Login admin ----------
-  const authBackup = localStorage.getItem(AUTH_KEY);
-  const sessBackup = sessionStorage.getItem(SESSION_KEY);
+  // ---------- Login pelanggan ----------
   const loginAs = async (u, p) => {
     $('loginUser').value = u; $('loginPass').value = p;
     await handleLogin(fakeEvent);
   };
+  const custSess = sessionStorage.getItem(SESSION_KEY);
+  let ctest;
+  await test('Pelanggan: admin membuat akun (kata sandi disimpan sebagai hash)', async () => {
+    openCustomerModal();
+    $('customerName').value = 'Bu Siti Tes';
+    $('customerPhone').value = '0899-1111-222';
+    $('customerPass').value = 'siti1234';
+    await saveCustomer(fakeEvent);
+    ctest = customers.find(c => c.name === 'Bu Siti Tes');
+    assert(ctest && ctest.hash && ctest.salt, 'akun tidak dibuat');
+    assert(JSON.stringify(ctest).indexOf('siti1234') === -1, 'kata sandi tersimpan polos');
+  });
+
+  await test('Pelanggan: nomor HP yang sama tidak boleh dipakai dua akun', async () => {
+    const n = customers.length;
+    openCustomerModal();
+    $('customerName').value = 'Duplikat';
+    $('customerPhone').value = '+62 899 1111 222';
+    $('customerPass').value = 'abcd1234';
+    await saveCustomer(fakeEvent);
+    assert(customers.length === n, 'akun duplikat ikut tersimpan');
+    closeCustomerModal();
+  });
+
+  await test('Pelanggan: login berhasil melihat portal & utang sendiri', async () => {
+    sessionStorage.removeItem(SESSION_KEY); setLoginRole('customer'); showLogin();
+    await loginAs('08991111222', 'siti1234');
+    assert(getCustomerSession() === ctest.id, 'sesi pelanggan tidak aktif');
+    assert(!isLoggedIn(), 'pelanggan tidak boleh dianggap admin');
+    assert(!$('customerPortal').classList.contains('hidden'), 'portal tidak tampil');
+    assert(document.body.classList.contains('role-customer'), 'tampilan admin tidak disembunyikan');
+    assert($('portalName').textContent.indexOf('Bu Siti Tes') !== -1, 'nama tidak tampil');
+  });
+
+  await test('Pelanggan: kata sandi salah ditolak dan tidak bisa masuk sebagai admin', async () => {
+    logout(); setLoginRole('customer');
+    await loginAs('08991111222', 'salah');
+    assert(getCustomerSession() === null, 'login seharusnya gagal');
+    setLoginRole('admin');
+    await loginAs('08991111222', 'siti1234');
+    assert(!isLoggedIn(), 'kredensial pelanggan dipakai masuk admin');
+    failedAttempts = 0; lockUntil = 0;
+  });
+
+  await test('Pelanggan: logout kembali ke layar login', async () => {
+    setLoginRole('customer');
+    await loginAs('08991111222', 'siti1234');
+    logout();
+    assert(getCustomerSession() === null, 'sesi masih aktif');
+    assert(!document.body.classList.contains('role-customer'), 'class pelanggan masih ada');
+    assert(!$('loginScreen').classList.contains('hidden'), 'layar login tidak tampil');
+  });
+
+  await test('Pelanggan: akun terhapus bersama data pelanggan', async () => {
+    deleteCustomer(ctest.id);
+    assert(!customers.find(c => c.id === ctest.id), 'pelanggan masih ada');
+  });
+  setLoginRole('admin');
+  if (custSess === null) sessionStorage.removeItem(SESSION_KEY); else sessionStorage.setItem(SESSION_KEY, custSess);
+
+  // ---------- Login admin ----------
+  const authBackup = localStorage.getItem(AUTH_KEY);
+  const sessBackup = sessionStorage.getItem(SESSION_KEY);
 
   await test('Login: akun bawaan dibuat dan kata sandi tidak tersimpan polos', async () => {
     localStorage.removeItem(AUTH_KEY);
@@ -271,6 +332,7 @@
   if (authBackup === null) localStorage.removeItem(AUTH_KEY); else localStorage.setItem(AUTH_KEY, authBackup);
   if (sessBackup === null) sessionStorage.removeItem(SESSION_KEY); else sessionStorage.setItem(SESSION_KEY, sessBackup);
   if (sessBackup === '1') hideLogin(); else showLogin();
+  // login pelanggan dites sebelum bagian admin, jadi data pelanggan uji sudah dibersihkan
 
   // ---------- Kembalikan data asli ----------
   KEYS.forEach(k => {
