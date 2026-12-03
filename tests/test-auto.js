@@ -275,9 +275,82 @@
     assert(!$('loginScreen').classList.contains('hidden'), 'layar login tidak tampil');
   });
 
+  // ---------- Pesanan pelanggan ----------
+  const asCustomer = id => sessionStorage.setItem(SESSION_KEY, 'c:' + id);
+  const asAdmin = () => sessionStorage.setItem(SESSION_KEY, '1');
+  const placeOrder = qty => {
+    asCustomer(ctest.id);
+    portalCart = {};
+    portalQty(orderProd.id, qty);
+    return submitOrder();
+  };
+  const orderProd = products.find(p => p.stock >= 6) || products[0];
+  const savedStock = orderProd.stock;
+
+  await test('Pesanan: pelanggan mengirim pesanan (status menunggu)', async () => {
+    const n = orders.length;
+    assert(placeOrder(2) === true, 'pesanan gagal dikirim');
+    assert(orders.length === n + 1, 'pesanan tidak tersimpan');
+    assert(orders[0].status === 'baru' && orders[0].customerId === ctest.id, 'status/pemilik salah');
+    assert(orders[0].items[0].qty === 2, 'jumlah salah');
+    assert(orderProd.stock === savedStock, 'stok tidak boleh berkurang sebelum diterima');
+  });
+
+  await test('Pesanan: jumlah dibatasi stok dan pesanan kosong ditolak', async () => {
+    asCustomer(ctest.id); portalCart = {};
+    portalQty(orderProd.id, 99999);
+    assert(portalCart[orderProd.id] <= orderProd.stock, 'jumlah melebihi stok');
+    portalCart = {};
+    assert(submitOrder() === false, 'pesanan kosong seharusnya ditolak');
+  });
+
+  await test('Pesanan: pelanggan tidak bisa menerima/menolak pesanan', async () => {
+    asCustomer(ctest.id);
+    assert(acceptOrder(orders[0].id, 'tunai') === false, 'pelanggan bisa menerima pesanan');
+    assert(orders[0].status === 'baru', 'status berubah');
+  });
+
+  await test('Pesanan: admin menerima tunai → transaksi tercatat, stok berkurang', async () => {
+    asAdmin();
+    const o = orders[0], trxN = transactions.length;
+    assert(acceptOrder(o.id, 'tunai') === true, 'gagal diterima');
+    assert(o.status === 'diterima', 'status tidak berubah');
+    assert(transactions.length === trxN + 1 && transactions[0].method === 'tunai', 'transaksi tidak tercatat');
+    assert(transactions[0].total === orderProd.sellPrice * 2, 'total transaksi salah');
+    assert(orderProd.stock === savedStock - 2, 'stok tidak berkurang');
+  });
+
+  await test('Pesanan: diterima sebagai utang menambah utang pelanggan', async () => {
+    placeOrder(1);
+    asAdmin();
+    const before = getCustomerDebt(ctest.id);
+    assert(acceptOrder(orders[0].id, 'utang') === true, 'gagal diterima');
+    assert(getCustomerDebt(ctest.id) === before + orderProd.sellPrice, 'utang tidak bertambah');
+  });
+
+  await test('Pesanan: ditolak tidak mengubah stok', async () => {
+    placeOrder(1);
+    asAdmin();
+    const stok = orderProd.stock;
+    assert(rejectOrder(orders[0].id) === true, 'gagal menolak');
+    assert(orders[0].status === 'ditolak', 'status salah');
+    assert(orderProd.stock === stok, 'stok berubah');
+  });
+
+  await test('Pesanan: gagal diterima bila stok sudah habis', async () => {
+    placeOrder(1);
+    asAdmin();
+    const stok = orderProd.stock;
+    orderProd.stock = 0;
+    assert(acceptOrder(orders[0].id, 'tunai') === false, 'seharusnya gagal');
+    assert(orders[0].status === 'baru', 'status berubah');
+    orderProd.stock = stok;
+  });
+
   await test('Pelanggan: akun terhapus bersama data pelanggan', async () => {
     deleteCustomer(ctest.id);
     assert(!customers.find(c => c.id === ctest.id), 'pelanggan masih ada');
+    assert(!orders.some(o => o.customerId === ctest.id), 'pesanan pelanggan masih tersisa');
   });
   setLoginRole('admin');
   if (custSess === null) sessionStorage.removeItem(SESSION_KEY); else sessionStorage.setItem(SESSION_KEY, custSess);
