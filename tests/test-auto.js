@@ -1,247 +1,288 @@
-// ===== ANJANI MARKET - AUTO TEST SCRIPT =====
-// Cara pakai: jalankan aplikasi (JALANKAN.bat / python -m http.server 8000),
-// buka http://localhost:8000, tekan F12 > tab Console, copy-paste seluruh isi file ini lalu Enter.
-// PERINGATAN: tes ini menambah/menghapus data uji. Lakukan Export Backup dulu jika ada data penting.
-// Akan menjalankan seluruh alur & mencatat PASS/FAIL
+// ===== ANJANI MARKET - TES OTOMATIS =====
+// Cara pakai: jalankan web (JALANKAN.bat), buka http://localhost:8000,
+// tekan F12 > Console, tempel seluruh isi file ini lalu Enter.
+// Data asli di localStorage disimpan dulu dan dikembalikan lagi setelah tes selesai.
 
 (async function runTests() {
   const results = [];
-  function log(name, ok, detail = '') {
-    const icon = ok ? '✅' : '❌';
-    console.log(`${icon} ${name}${detail ? ' — ' + detail : ''}`);
-    results.push({ name, ok, detail });
-  }
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const fakeEvent = { preventDefault() {} };
+  const $ = id => document.getElementById(id);
+  const originalConfirm = window.confirm;
+  window.confirm = () => true; // supaya tes tidak berhenti di dialog konfirmasi
 
-  function assert(cond, msg) {
-    if (!cond) throw new Error(msg);
-  }
+  const KEYS = DATA_KEYS.slice();
+  const snapshot = {};
+  KEYS.forEach(k => { snapshot[k] = localStorage.getItem(k); });
 
-  // Helper: tunggu render selesai
-  function wait(ms) { return new Promise(r => setTimeout(r, ms)); }
-
-  // ---------- 1. PRODUCTS ----------
-  try {
-    // Tambah produk baru
-    document.getElementById('productName').value = 'Test Produk Auto';
-    document.getElementById('productCategory').value = 'Sembako';
-    document.getElementById('productBuyPrice').value = '10000';
-    document.getElementById('productSellPrice').value = '15000';
-    document.getElementById('productStock').value = '20';
-    document.getElementById('productMinStock').value = '5';
-    await saveProduct({ preventDefault: () => {} });
-    await wait(100);
-    const p = products.find(x => x.name === 'Test Produk Auto');
-    assert(p, 'Produk tidak tersimpan');
-    log('Tambah produk', true, `id=${p.id}`);
-
-    // Edit produk
-    openProductModal(p);
-    await wait(50);
-    document.getElementById('productSellPrice').value = '16000';
-    await saveProduct({ preventDefault: () => {} });
-    await wait(100);
-    const p2 = products.find(x => x.id === p.id);
-    assert(p2.sellPrice === 16000, 'Edit tidak tersimpan');
-    log('Edit produk', true);
-
-    // Hapus produk
-    deleteProduct(p.id);
-    await wait(100);
-    assert(!products.find(x => x.id === p.id), 'Produk tidak terhapus');
-    log('Hapus produk', true);
-  } catch (e) {
-    log('Produk CRUD', false, e.message);
-  }
-
-  // ---------- 2. STOK ----------
-  try {
-    // Stok masuk
-    openStockModal('masuk');
-    await wait(50);
-    document.getElementById('stockProduct').value = String(products[0].id);
-    document.getElementById('stockAmount').value = '5';
-    document.getElementById('stockNote').value = 'Test masuk';
-    await saveStockChange({ preventDefault: () => {} });
-    await wait(100);
-    const hist = stockHistory.find(h => h.note === 'Test masuk' && h.type === 'masuk');
-    assert(hist, 'Stok masuk tidak tercatat');
-    log('Stok masuk', true);
-
-    // Stok keluar
-    openStockModal('keluar');
-    await wait(50);
-    document.getElementById('stockProduct').value = String(products[0].id);
-    document.getElementById('stockAmount').value = '2';
-    document.getElementById('stockNote').value = 'Test keluar';
-    await saveStockChange({ preventDefault: () => {} });
-    await wait(100);
-    const hist2 = stockHistory.find(h => h.note === 'Test keluar' && h.type === 'keluar');
-    assert(hist2, 'Stok keluar tidak tercatat');
-    log('Stok keluar', true);
-  } catch (e) {
-    log('Stok CRUD', false, e.message);
-  }
-
-  // ---------- 3. PELANGGAN ----------
-  try {
-    // Tambah pelanggan
-    document.getElementById('customerName').value = 'Test Pelanggan';
-    document.getElementById('customerPhone').value = '0811112222';
-    await saveCustomer({ preventDefault: () => {} });
-    await wait(100);
-    const c = customers.find(x => x.name === 'Test Pelanggan');
-    assert(c, 'Pelanggan tidak tersimpan');
-    log('Tambah pelanggan', true, `id=${c.id}`);
-
-    // Riwayat pelanggan
-    openCustomerHistory(c.id);
-    await wait(100);
-    const modal = document.getElementById('customerHistoryModal');
-    assert(modal && !modal.classList.contains('hidden'), 'Modal riwayat tidak buka');
-    closeCustomerHistory();
-    log('Buka riwayat pelanggan', true);
-
-    // Hapus pelanggan
-    deleteCustomer(c.id);
-    await wait(100);
-    assert(!customers.find(x => x.id === c.id), 'Pelanggan tidak terhapus');
-    log('Hapus pelanggan', true);
-  } catch (e) {
-    log('Pelanggan CRUD', false, e.message);
-  }
-
-  // ---------- 4. PENJUALAN (TUNAI) ----------
-  try {
-    resetSaleForm();
-    await wait(50);
-
-    // Tambah ke keranjang
-    const prod = products[0];
-    addToCart(prod.id);
-    await wait(50);
-    assert(cart.length === 1 && cart[0].qty === 1, 'Item tidak masuk keranjang');
-    log('Tambah ke keranjang', true);
-
-    // Update qty
-    updateCartQty(prod.id, 1);
-    await wait(50);
-    assert(cart[0].qty === 2, 'Qty tidak naik');
-    log('Update qty +', true);
-
-    updateCartQty(prod.id, -1);
-    await wait(50);
-    assert(cart[0].qty === 1, 'Qty tidak turun');
-    log('Update qty -', true);
-
-    // Diskon Rp
-    document.getElementById('saleDiscount').value = '1000';
-    document.getElementById('saleDiscountType').value = 'rp';
-    renderCart();
-    await wait(50);
-    const t1 = getCartTotals();
-    assert(t1.discount === 1000, 'Diskon Rp salah');
-    log('Diskon Rp', true);
-
-    // Diskon %
-    document.getElementById('saleDiscount').value = '10';
-    document.getElementById('saleDiscountType').value = 'percent';
-    renderCart();
-    await wait(50);
-    const t2 = getCartTotals();
-    const expected = Math.round(t2.subtotal * 0.1);
-    assert(t2.discount === expected, `Diskon % salah: ${t2.discount} vs ${expected}`);
-    log('Diskon %', true);
-
-    // Bayar tunai
-    document.getElementById('saleDiscount').value = '0';
-    document.getElementById('saleDiscountType').value = 'rp';
-    document.getElementById('salePaid').value = String(prod.sellPrice * 2); // uang cukup
-    renderCart();
-    await wait(50);
-    const stockBefore = prod.stock; // simpan angka stok, bukan referensi objek
-    processSale('tunai');
-    await wait(150);
-    const lastTx = transactions[0];
-    assert(lastTx && lastTx.method === 'tunai', 'Transaksi tunai tidak tersimpan');
-    log('Proses tunai', true, `total=${lastTx.total}`);
-
-    // Cek stok berkurang
-    const prodAfter = products.find(x => x.id === prod.id);
-    assert(prodAfter.stock === stockBefore - 1, 'Stok tidak berkurang');
-    log('Stok berkurang setelah jual', true);
-  } catch (e) {
-    log('Penjualan Tunai', false, e.message);
-  }
-
-  // ---------- 5. LAPORAN ----------
-  try {
-    // Ganti periode
-    document.querySelector('[data-period="mingguan"]').click();
-    await wait(100);
-    assert(currentReportPeriod === 'mingguan', 'Periode tidak berubah');
-    log('Ganti periode laporan', true);
-
-    // Cek elemen profit
-    const netEl = document.getElementById('profitNet');
-    assert(netEl && netEl.textContent, 'Profit tidak render');
-    log('Render profit report', true);
-  } catch (e) {
-    log('Laporan', false, e.message);
-  }
-
-  // ---------- 6. BACKUP / RESTORE ----------
-  try {
-    // Export backup
-    exportBackup();
-    await wait(200);
-    log('Export backup', true, 'File diunduh (cek Downloads)');
-
-    // Export CSV
-    exportTransactionsCsv();
-    await wait(200);
-    log('Export CSV', true);
-
-    // Export Excel
-    exportExcel();
-    await wait(200);
-    log('Export Excel', true);
-  } catch (e) {
-    log('Export', false, e.message);
-  }
-
-  // ---------- 7. PWA / SW ----------
-  try {
-    if ('serviceWorker' in navigator) {
-      const reg = await navigator.serviceWorker.getRegistration();
-      assert(reg, 'SW tidak terdaftar');
-      log('Service Worker', true, `scope=${reg.scope}`);
-    } else {
-      log('Service Worker', false, 'Browser tidak support');
+  async function test(name, fn) {
+    try {
+      await fn();
+      results.push({ name, ok: true });
+      console.log('✅ ' + name);
+    } catch (err) {
+      results.push({ name, ok: false, detail: err.message });
+      console.log('❌ ' + name + ' — ' + err.message);
     }
-  } catch (e) {
-    log('Service Worker', false, e.message);
+  }
+  function assert(cond, msg) { if (!cond) throw new Error(msg); }
+  function resetSaleForm_() {
+    clearCart();
+    $('saleDiscount').value = '';
+    $('saleDiscountType').value = 'rupiah';
+    $('salePaid').value = '';
+    $('saleCustomer').value = '';
   }
 
-  // ---------- 8. STORAGE INFO ----------
-  try {
-    renderSettings();
-    await wait(50);
-    const box = document.getElementById('storageInfo');
-    assert(box && box.children.length > 0, 'Storage info kosong');
-    log('Storage info', true);
-  } catch (e) {
-    log('Storage info', false, e.message);
-  }
+  let prod, cust;
 
-  // ---------- RINGKASAN ----------
-  console.log('\n========== RINGKASAN ==========');
-  const pass = results.filter(r => r.ok).length;
-  const fail = results.filter(r => !r.ok).length;
-  console.log(`Total: ${results.length} | ✅ ${pass} | ❌ ${fail}`);
-  if (fail) {
-    console.log('\nGAGAL:');
-    results.filter(r => !r.ok).forEach(r => console.log(`  - ${r.name}: ${r.detail}`));
-  } else {
-    console.log('\n🎉 SEMUA TEST LULUS');
-  }
+  await test('Tambah produk', async () => {
+    openProductModal();
+    $('productName').value = 'Produk Tes';
+    $('productCategory').value = 'Sembako';
+    $('productBuyPrice').value = '10000';
+    $('productSellPrice').value = '15000';
+    $('productStock').value = '20';
+    $('productMinStock').value = '5';
+    await saveProduct(fakeEvent);
+    prod = products.find(p => p.name === 'Produk Tes');
+    assert(prod, 'produk tidak tersimpan');
+    assert(prod.stock === 20, 'stok awal salah');
+  });
+
+  await test('Edit harga jual produk', async () => {
+    openProductModal(prod);
+    $('productSellPrice').value = '16000';
+    await saveProduct(fakeEvent);
+    prod = products.find(p => p.id === prod.id);
+    assert(prod.sellPrice === 16000, 'harga tidak berubah');
+  });
+
+  await test('Validasi: harga jual tidak boleh negatif/kosong', async () => {
+    const before = products.length;
+    openProductModal();
+    $('productName').value = 'Produk Invalid';
+    $('productBuyPrice').value = '1000';
+    $('productSellPrice').value = '';
+    $('productStock').value = '1';
+    await saveProduct(fakeEvent);
+    assert(products.length === before, 'produk invalid ikut tersimpan');
+    closeProductModal();
+  });
+
+  await test('Stok masuk +5', async () => {
+    openStockModal('masuk');
+    $('stockProduct').value = String(prod.id);
+    $('stockAmount').value = '5';
+    saveStockChange(fakeEvent);
+    assert(products.find(p => p.id === prod.id).stock === 25, 'stok tidak bertambah');
+  });
+
+  await test('Stok keluar -3', async () => {
+    openStockModal('keluar');
+    $('stockProduct').value = String(prod.id);
+    $('stockAmount').value = '3';
+    saveStockChange(fakeEvent);
+    assert(products.find(p => p.id === prod.id).stock === 22, 'stok tidak berkurang');
+  });
+
+  await test('Stok keluar melebihi stok ditolak', async () => {
+    openStockModal('keluar');
+    $('stockProduct').value = String(prod.id);
+    $('stockAmount').value = '999';
+    saveStockChange(fakeEvent);
+    assert(products.find(p => p.id === prod.id).stock === 22, 'stok berubah padahal harus ditolak');
+    closeStockModal();
+  });
+
+  await test('Tambah pelanggan', async () => {
+    openCustomerModal();
+    $('customerName').value = 'Pelanggan Tes';
+    $('customerPhone').value = '08123456789';
+    saveCustomer(fakeEvent);
+    cust = customers.find(c => c.name === 'Pelanggan Tes');
+    assert(cust, 'pelanggan tidak tersimpan');
+  });
+
+  await test('Edit pelanggan', async () => {
+    openCustomerEdit(cust.id);
+    $('customerName').value = 'Pelanggan Tes Edit';
+    saveCustomer(fakeEvent);
+    cust = customers.find(c => c.id === cust.id);
+    assert(cust.name === 'Pelanggan Tes Edit', 'nama tidak berubah');
+    assert(customers.filter(c => c.id === cust.id).length === 1, 'pelanggan terduplikasi');
+  });
+
+  await test('Penjualan tunai + diskon 10% + kembalian', async () => {
+    resetSaleForm_();
+    addToCart(prod.id); addToCart(prod.id); // 2 x 16000 = 32000
+    $('saleDiscount').value = '10';
+    $('saleDiscountType').value = 'percent';
+    $('salePaid').value = '50000';
+    const stokAwal = products.find(p => p.id === prod.id).stock;
+    const trxAwal = transactions.length;
+    processSale('tunai');
+    const t = transactions[0];
+    assert(transactions.length === trxAwal + 1, 'transaksi tidak tercatat');
+    assert(t.total === 28800, 'total salah: ' + t.total);
+    assert(t.change === 21200, 'kembalian salah: ' + t.change);
+    assert(products.find(p => p.id === prod.id).stock === stokAwal - 2, 'stok tidak berkurang');
+  });
+
+  await test('Uang kurang ditolak pada penjualan tunai', async () => {
+    resetSaleForm_();
+    addToCart(prod.id);
+    $('salePaid').value = '1000';
+    const n = transactions.length;
+    processSale('tunai');
+    assert(transactions.length === n, 'transaksi seharusnya ditolak');
+    resetSaleForm_();
+  });
+
+  await test('Penjualan utang (DP 6000 dari 16000) mencatat sisa utang 10000', async () => {
+    resetSaleForm_();
+    addToCart(prod.id);
+    $('saleCustomer').value = String(cust.id);
+    $('salePaid').value = '6000';
+    processSale('utang');
+    assert(transactions[0].method === 'utang', 'metode salah');
+    assert(getCustomerDebt(cust.id) === 10000, 'utang salah: ' + getCustomerDebt(cust.id));
+  });
+
+  await test('Utang tanpa pelanggan ditolak', async () => {
+    resetSaleForm_();
+    addToCart(prod.id);
+    const n = transactions.length;
+    processSale('utang');
+    assert(transactions.length === n, 'seharusnya ditolak');
+    resetSaleForm_();
+  });
+
+  await test('Bayar cicilan utang 4000 → sisa 6000', async () => {
+    openPaymentModal(cust.id);
+    $('paymentAmount').value = '4000';
+    saveCustomerPayment(fakeEvent);
+    assert(getCustomerDebt(cust.id) === 6000, 'sisa utang salah: ' + getCustomerDebt(cust.id));
+  });
+
+  await test('Bayar melebihi utang ditolak', async () => {
+    openPaymentModal(cust.id);
+    $('paymentAmount').value = '999999';
+    saveCustomerPayment(fakeEvent);
+    assert(getCustomerDebt(cust.id) === 6000, 'pembayaran berlebih diterima');
+    closePaymentModal();
+  });
+
+  await test('Laporan laba: omzet, HPP, laba konsisten', async () => {
+    const r = calcProfitReport(transactions);
+    assert(r.net === r.revenue - r.cost, 'laba != omzet - HPP');
+    assert(r.count === transactions.length, 'jumlah transaksi salah');
+  });
+
+  await test('Batalkan transaksi mengembalikan stok', async () => {
+    const t = transactions[0]; // transaksi utang terakhir (1 item)
+    const stokAwal = products.find(p => p.id === prod.id).stock;
+    voidTransaction(t.id);
+    assert(!transactions.find(x => x.id === t.id), 'transaksi masih ada');
+    assert(products.find(p => p.id === prod.id).stock === stokAwal + 1, 'stok tidak kembali');
+  });
+
+  await test('Backup lalu restore mengembalikan data', async () => {
+    const backup = JSON.parse(JSON.stringify(buildBackup()));
+    const jumlahProduk = products.length;
+    products = [];
+    DB.set('anjani_products', products);
+    const ok = await applyRestore(backup);
+    assert(ok !== false, 'restore gagal');
+    assert(products.length === jumlahProduk, 'jumlah produk setelah restore salah');
+  });
+
+  await test('Restore menolak file sampah', async () => {
+    const jumlah = products.length;
+    await applyRestore({ foo: 'bar' });
+    assert(products.length === jumlah, 'data berubah oleh file tidak valid');
+  });
+
+  await test('DB.get tidak crash pada JSON rusak', async () => {
+    localStorage.setItem('anjani_tes_rusak', '{bukan json');
+    const v = DB.get('anjani_tes_rusak', ['default']);
+    localStorage.removeItem('anjani_tes_rusak');
+    assert(Array.isArray(v) && v[0] === 'default', 'tidak jatuh ke default');
+  });
+
+  await test('Hapus pelanggan & produk uji', async () => {
+    deleteCustomer(cust.id);
+    deleteProduct(prod.id);
+    assert(!customers.find(c => c.id === cust.id), 'pelanggan masih ada');
+    assert(!products.find(p => p.id === prod.id), 'produk masih ada');
+  });
+
+  // ---------- Login admin ----------
+  const authBackup = localStorage.getItem(AUTH_KEY);
+  const sessBackup = sessionStorage.getItem(SESSION_KEY);
+  const loginAs = async (u, p) => {
+    $('loginUser').value = u; $('loginPass').value = p;
+    await handleLogin(fakeEvent);
+  };
+
+  await test('Login: akun bawaan dibuat dan kata sandi tidak tersimpan polos', async () => {
+    localStorage.removeItem(AUTH_KEY);
+    await ensureAdmin();
+    const raw = localStorage.getItem(AUTH_KEY);
+    assert(raw && raw.indexOf(DEFAULT_ADMIN.pass) === -1, 'kata sandi tersimpan polos / akun tidak dibuat');
+  });
+
+  await test('Login: kata sandi salah ditolak', async () => {
+    sessionStorage.removeItem(SESSION_KEY); showLogin();
+    await loginAs('admin', 'salah');
+    assert(!isLoggedIn(), 'seharusnya belum login');
+    assert(!$('loginScreen').classList.contains('hidden'), 'layar login hilang');
+    assert($('loginError').textContent.length > 0, 'pesan error kosong');
+  });
+
+  await test('Login: kredensial benar masuk, lalu logout', async () => {
+    await loginAs('admin', 'admin123');
+    assert(isLoggedIn(), 'gagal login');
+    assert($('loginScreen').classList.contains('hidden'), 'layar login masih tampil');
+    logout();
+    assert(!isLoggedIn(), 'sesi masih aktif setelah logout');
+  });
+
+  await test('Login: dikunci setelah 5 kali salah', async () => {
+    failedAttempts = 0; lockUntil = 0;
+    for (let i = 0; i < MAX_ATTEMPTS; i++) await loginAs('admin', 'x' + i);
+    await loginAs('admin', 'admin123');
+    assert(!isLoggedIn(), 'login berhasil padahal sedang dikunci');
+    lockUntil = 0; failedAttempts = 0;
+  });
+
+  await test('Login: ganti kata sandi', async () => {
+    $('oldPass').value = 'admin123'; $('newUser').value = 'lisa';
+    $('newPass').value = 'rahasia1'; $('newPass2').value = 'rahasia1';
+    await changeAdminPassword({ preventDefault() {}, target: { reset() {} } });
+    sessionStorage.removeItem(SESSION_KEY);
+    await loginAs('admin', 'admin123');
+    assert(!isLoggedIn(), 'kata sandi lama masih berlaku');
+    await loginAs('lisa', 'rahasia1');
+    assert(isLoggedIn(), 'kata sandi baru tidak berlaku');
+  });
+
+  // kembalikan akun & sesi asli
+  if (authBackup === null) localStorage.removeItem(AUTH_KEY); else localStorage.setItem(AUTH_KEY, authBackup);
+  if (sessBackup === null) sessionStorage.removeItem(SESSION_KEY); else sessionStorage.setItem(SESSION_KEY, sessBackup);
+  if (sessBackup === '1') hideLogin(); else showLogin();
+
+  // ---------- Kembalikan data asli ----------
+  KEYS.forEach(k => {
+    if (snapshot[k] === null) localStorage.removeItem(k);
+    else localStorage.setItem(k, snapshot[k]);
+  });
+  window.confirm = originalConfirm;
+
+  const gagal = results.filter(r => !r.ok);
+  console.log(`\n===== HASIL: ${results.length - gagal.length}/${results.length} lulus =====`);
+  if (gagal.length) console.table(gagal);
+  console.log('Data asli sudah dikembalikan. Refresh halaman (F5) untuk memuat ulang tampilan.');
+  window.__testResults = results;
+  return results;
 })();
