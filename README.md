@@ -29,7 +29,7 @@ Kasir, stok, laporan laba, dan catatan utang pelanggan dalam satu aplikasi yang 
 | ⚙️ **Setelan** | Backup dan restore data (.json), ekspor transaksi ke CSV dan Excel (.xlsx), ringkasan penyimpanan |
 | 🔐 **Login Admin** | Halaman login (username + kata sandi ter-*hash*), tombol Keluar, ganti kata sandi di Setelan, penguncian 30 detik setelah 5 kali salah |
 | 👤 **Login Pelanggan** | Admin membuatkan akun saat menambah/mengedit pelanggan (nomor HP + kata sandi). Pelanggan hanya bisa **melihat** sisa utang, riwayat belanja dan pembayaran miliknya, serta katalog produk. Pelanggan juga bisa **memesan** barang dari katalog (dengan catatan). Tidak ada akses ke kasir, stok, atau laporan |
-| 📥 **Pesanan** | Admin melihat pesanan masuk (lencana jumlah pesanan baru di tab), lalu **Terima (Tunai)**, **Terima (Utang)**, atau **Tolak**. Pesanan yang diterima otomatis menjadi transaksi dan stok berkurang; bila stok sudah tidak cukup, pesanan tidak bisa diterima |
+| 📥 **Pesanan** | Admin melihat pesanan masuk (lencana jumlah pesanan baru di tab), lalu **Terima** atau **Tolak**. Saat diterima, stok langsung berkurang dan pelanggan membayar lewat metode yang dipilih (**COD**, **transfer bank**, atau **QRIS**; info rekening diisi admin di Setelan). Setelah pembayaran diterima, admin menekan **Tandai Lunas** dan pesanan tercatat sebagai transaksi **tunai (tanpa utang)**. Pesanan tidak bisa berupa utang, dan pelanggan yang masih punya utang lama harus melunasinya dulu sebelum memesan. Bila stok tidak cukup, pesanan tidak bisa diterima |
 | 📲 **PWA** | Bisa di-*install* ke HP atau desktop, tetap bisa dipakai saat offline (Service Worker), notifikasi saat ada versi baru |
 | 💬 **Tanya Admin** | Tombol WhatsApp mengambang untuk menghubungi admin toko |
 
@@ -107,7 +107,7 @@ web-1-Lisa/
 │   ├── icons/          # Ikon aplikasi 192px & 512px
 │   └── produk/         # Foto bawaan untuk 8 produk contoh
 ├── tests/
-│   ├── test-auto.js    # Tes otomatis (38 skenario, tempel di Console)
+│   ├── test-auto.js    # Tes otomatis (40 skenario, tempel di Console)
 │   └── run-headless.js # Menjalankan test-auto.js di Chrome headless (Playwright)
 ├── LICENSE             # Lisensi MIT
 └── docs/
@@ -116,7 +116,7 @@ web-1-Lisa/
 
 ## 🧪 Pengujian
 
-`tests/test-auto.js` menguji 38 skenario: tambah/edit/validasi produk, stok masuk dan keluar (termasuk penolakan stok berlebih), tambah/edit pelanggan, penjualan tunai dengan diskon dan kembalian, penolakan uang kurang, penjualan **utang**, **cicilan** utang, laporan laba, **pembatalan transaksi** (stok kembali), **backup & restore**, ketahanan data rusak, **login admin** (salah/benar/logout/penguncian/ganti sandi), **login pelanggan** (buat akun, nomor HP ganda, login, portal, logout), dan **pesanan** (kirim, batas stok, terima tunai/utang, tolak, stok habis, hak akses).
+`tests/test-auto.js` menguji 40 skenario: tambah/edit/validasi produk, stok masuk dan keluar (termasuk penolakan stok berlebih), tambah/edit pelanggan, penjualan tunai dengan diskon dan kembalian, penolakan uang kurang, penjualan **utang**, **cicilan** utang, laporan laba, **pembatalan transaksi** (stok kembali), **backup & restore**, ketahanan data rusak, **login admin** (salah/benar/logout/penguncian/ganti sandi), **login pelanggan** (buat akun, nomor HP ganda, login, portal, logout), dan **pesanan** (kirim, batas stok, terima, tandai lunas tanpa utang, larangan metode utang dan memesan saat masih berutang, tolak, stok habis, hak akses).
 
 Cara menjalankan:
 1. Jalankan aplikasi di `http://localhost:8000`.
@@ -138,7 +138,8 @@ Semua data (termasuk foto yang di-upload lewat aplikasi) disimpan **di browser p
 
 ## 📝 Riwayat Perubahan
 
-- **v15** – Pelanggan bisa memesan dari portal; halaman Pesanan untuk admin (terima tunai/utang atau tolak); pesanan ikut dalam backup/restore.
+- **v17** – Pesanan wajib dibayar: opsi utang dihapus dari pesanan; pelanggan yang masih berutang harus melunasi dulu sebelum memesan.
+- **v15–v16** – Pelanggan bisa memesan dari portal; halaman Pesanan untuk admin (terima tunai/utang atau tolak); pesanan ikut dalam backup/restore.
 - **v14** – Login pelanggan (portal lihat-saja: utang, riwayat, katalog); akun dibuat admin di data pelanggan.
 - **v13** – Login admin; edit pelanggan; batalkan transaksi (stok dikembalikan); cetak struk; tombol "tampilkan lebih banyak" di riwayat; Esc menutup modal; aksesibilitas (label terhubung ke input, `role="dialog"`, `aria-label`); `script.js` dipecah jadi modul per bagian; tes ditulis ulang (tidak menggantung di `confirm()`, mencakup utang, cicilan, restore, login); LICENSE MIT.
 - **v12** – Versi UTS awal: CRUD produk, stok, kasir, laporan laba, utang pelanggan, backup/restore, PWA.

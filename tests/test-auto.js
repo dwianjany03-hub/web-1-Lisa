@@ -310,22 +310,44 @@
     assert(orders[0].status === 'baru', 'status berubah');
   });
 
-  await test('Pesanan: admin menerima tunai → transaksi tercatat, stok berkurang', async () => {
+  await test('Pesanan: admin menerima → stok berkurang, menunggu pembayaran, belum jadi transaksi', async () => {
     asAdmin();
     const o = orders[0], trxN = transactions.length;
-    assert(acceptOrder(o.id, 'tunai') === true, 'gagal diterima');
-    assert(o.status === 'diterima', 'status tidak berubah');
-    assert(transactions.length === trxN + 1 && transactions[0].method === 'tunai', 'transaksi tidak tercatat');
-    assert(transactions[0].total === orderProd.sellPrice * 2, 'total transaksi salah');
+    assert(acceptOrder(o.id) === true, 'gagal diterima');
+    assert(o.status === 'diterima' && o.payStatus === 'belum', 'status tidak sesuai');
+    assert(transactions.length === trxN, 'transaksi tidak boleh tercatat sebelum dibayar');
     assert(orderProd.stock === savedStock - 2, 'stok tidak berkurang');
   });
 
-  await test('Pesanan: diterima sebagai utang menambah utang pelanggan', async () => {
-    placeOrder(1);
+  await test('Pesanan: ditandai lunas → transaksi tunai tanpa utang', async () => {
     asAdmin();
-    const before = getCustomerDebt(ctest.id);
-    assert(acceptOrder(orders[0].id, 'utang') === true, 'gagal diterima');
-    assert(getCustomerDebt(ctest.id) === before + orderProd.sellPrice, 'utang tidak bertambah');
+    const o = orders[0], trxN = transactions.length, debtBefore = getCustomerDebt(ctest.id);
+    assert(markOrderPaid(o.id) === true, 'gagal ditandai lunas');
+    assert(o.payStatus === 'lunas', 'status bayar salah');
+    assert(transactions.length === trxN + 1 && transactions[0].method === 'tunai', 'transaksi tidak tercatat');
+    assert(transactions[0].total === orderProd.sellPrice * 2 && transactions[0].debt === 0, 'total/utang transaksi salah');
+    assert(getCustomerDebt(ctest.id) === debtBefore, 'utang pelanggan berubah');
+  });
+
+  await test('Pesanan: metode utang tidak tersedia', async () => {
+    assert(!PAY_METHODS.utang, 'metode utang masih ada');
+    const opts = Array.from($('portalPayMethod').options).map(o => o.value);
+    assert(opts.indexOf('utang') === -1, 'opsi utang masih tampil di form');
+  });
+
+  await test('Pesanan: pelanggan yang masih berutang tidak bisa memesan', async () => {
+    resetSaleForm_();
+    addToCart(orderProd.id);
+    $('saleCustomer').value = String(ctest.id);
+    $('salePaid').value = '1';
+    processSale('utang');
+    assert(getCustomerDebt(ctest.id) > 0, 'utang uji tidak terbentuk');
+    const n = orders.length;
+    assert(placeOrder(1) === false, 'pesanan seharusnya ditolak karena masih berutang');
+    assert(orders.length === n, 'pesanan tetap tersimpan');
+    voidTransaction(transactions[0].id); // bersihkan utang uji (stok kembali)
+    assert(getCustomerDebt(ctest.id) === 0, 'utang uji tidak terhapus');
+    resetSaleForm_();
   });
 
   await test('Pesanan: ditolak tidak mengubah stok', async () => {
